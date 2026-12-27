@@ -1,10 +1,11 @@
 // Plays the levels in VMs, all at the same time: npm run test:vm   or only some: npm run test:vm hello pki
 import * as backup from "./play-backup.mjs";
+import * as breakin from "./play-breakin.mjs";
 import * as easy from "./play-easy.mjs";
 import * as midnight from "./play-midnight.mjs";
 import * as small from "./play-small.mjs";
 import * as pki from "./play-pki.mjs";
 import { play } from "./player.mjs";
 
-const all = { ...easy, ...small, "backup-right": backup.right, "backup-wrong": backup.wrong, "midnight-right": midnight.right, "midnight-wrong": midnight.wrong, "pki-right": pki.right, "pki-later": pki.later, "pki-wrong1": pki.wrong1, "pki-wrong2": pki.wrong2 }, wish = process.argv.slice(2);
+const all = { ...easy, ...small, "breakin-right": breakin.right, "breakin-other": breakin.other, "breakin-wrong": breakin.wrong, "backup-right": backup.right, "backup-wrong": backup.wrong, "midnight-right": midnight.right, "midnight-wrong": midnight.wrong, "pki-right": pki.right, "pki-later": pki.later, "pki-wrong1": pki.wrong1, "pki-wrong2": pki.wrong2 }, wish = process.argv.slice(2);
 await play(Object.fromEntries(Object.entries(all).filter(([name]) => !wish.length || wish.some(w => name.startsWith(w)))));

@@ -32,6 +32,12 @@ a level are in `still-up` in your home folder. Edit them with what you like: the
 | `backup` | The backup says OK | 3 of 5 | 45 min |
 | `pki` | It can't be us, we require certificates | 4 of 5 | 90 min |
 
+Side jobs are hard, belong to no story, and can be played in any order:
+
+| Side job | | Difficulty | Time |
+|---|---|---|---|
+| `breakin` | Somebody was in the flower shop | 5 of 5 | 2 to 3 hours |
+
 The folders named `spoilers` have the answers. Play first, read later.
 
 All companies, people, customers and keys in the game are made up. The keys are public: never use them for anything else.

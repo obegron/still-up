@@ -4,8 +4,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { gzipSync } from "node:zlib";
 import { catalogue } from "../lib/cli.mjs";
 import { restore } from "../lib/files.mjs";
+import * as breakin from "../levels/breakin/spoilers/goals.mjs";
 import { goals, judge, make, parse } from "../levels/pki/spoilers/goals.mjs";
 
 const temp = t => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), "still-up-test-")); t.after(() => fs.rmSync(dir, { recursive: true })); return dir; };
@@ -16,8 +18,9 @@ test("restore gives the original back, and keeps what the player made", t => {
   assert.equal(restore(a, b, keep), 0);
   fs.utimesSync(path.join(a, "y"), 1000, 1000);
   const inode = fs.statSync(path.join(b, "sub/x")).ino;
-  fs.writeFileSync(path.join(b, "sub/x"), "changed"); fs.writeFileSync(path.join(b, "mine"), "3"); fs.rmSync(path.join(b, "y"));
-  assert.equal(restore(a, b, keep), 2);
+  fs.writeFileSync(path.join(b, "sub/x"), "changed"); fs.writeFileSync(path.join(b, "mine"), "3"); fs.mkdirSync(path.join(b, "new/deep"), { recursive: true }); fs.writeFileSync(path.join(b, "new/deep/z"), "4"); fs.rmSync(path.join(b, "y"));
+  assert.equal(restore(a, b, keep), 3);
+  assert.ok(!fs.existsSync(path.join(b, "new"))); assert.equal(fs.readFileSync(path.join(keep, "new/deep/z"), "utf8"), "4");
   assert.equal(fs.readFileSync(path.join(b, "sub/x"), "utf8"), "1"); assert.equal(fs.readFileSync(path.join(b, "y"), "utf8"), "2");
   assert.equal(fs.statSync(path.join(b, "sub/x")).ino, inode);   // containers have it mounted
   assert.ok(!fs.existsSync(path.join(b, "mine"))); assert.equal(fs.statSync(path.join(b, "y")).mtimeMs, 1000e3);
@@ -55,10 +58,26 @@ test("parse reads the answers of a probe", () => {
     [["leak", "200", "name b2b", '{"a":1}'], ["www", "000", "website /", ""]]);
 });
 
+test("the flower shop: both lists of numbers, and the evidence", async t => {
+  const dir = temp(t), who = breakin.goals.find(g => g.id === "who"), say = lines => { fs.writeFileSync(path.join(dir, "intruder.txt"), lines.join("\n")); return who.check({ dir }); };
+  assert.equal(breakin.data().orders, 4200); assert.equal(breakin.data().taken.size, 657); assert.equal(breakin.data().log.length, 6805);
+  const theirs = breakin.data().log.filter(line => / 192\.0\.2\./.test(line)).map(line => line.split(" ")[0]);
+  assert.match(who.check({ dir }).wrong[0], /no file intruder.txt/);
+  assert.ok(say(theirs).right); assert.match(say(theirs.slice(1)).wrong.join(), /^1 requests/); assert.match(say([...theirs, "40211"]).wrong.join(), /^1 of your numbers/);
+  assert.match(breakin.evidence(dir)[0], /no folder/);
+  fs.mkdirSync(path.join(dir, "evidence"));
+  assert.equal(breakin.evidence(dir).length, 2);
+  for (const name of ["metrics", "winter"]) fs.copyFileSync(new URL(`../levels/breakin/spoilers/${name}.py.txt`, import.meta.url), path.join(dir, "evidence", name));
+  assert.match(breakin.evidence(dir).join(), /^In evidence\/, the data/);
+  fs.writeFileSync(path.join(dir, "evidence/data.gz"), gzipSync([...breakin.data().taken].map(id => `1|A B;c${id}@mail.example;1234`).join("\n")));
+  assert.deepEqual(breakin.evidence(dir), []);
+});
+
 test("every level has what the player needs", async () => {
-  const story = await catalogue();
+  const every = await catalogue(), story = every.filter(l => !l.side);
   assert.deepEqual(story.map(l => l.chapter), story.map((_, i) => i + 1));
-  for (const l of story) {
+  assert.deepEqual(every.slice(0, story.length), story);
+  for (const l of every) {
     assert.ok(l.title && l.when && l.learn && l.minutes && l.roles.length && l.images.length && l.servers.length && l.clock && l.end, l.id);
     assert.ok(l.difficulty >= 1 && l.difficulty <= 5);
     for (const goal of l.goals) assert.ok(goal.title && goal.message && goal.goal && goal.check && goal.hints.length >= 3, `${l.id} ${goal.id}`);

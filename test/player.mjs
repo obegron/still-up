@@ -12,7 +12,7 @@ export const failed = why => { bad++; console.log(`FAIL ${why}`); };
 export function player(name) {
   const home = path.join(base, name), dir = path.join(home, "files"), vm = `still-up-test-${name}-${process.pid}`, env = { ...process.env, STILL_UP_HOME: home, STILL_UP_VM: vm };
   const run = (...args) => new Promise(done => {
-    const child = spawn(process.execPath, args, { env }); let out = ""; const late = setTimeout(() => { out += "\n(took more than 150 s)"; child.kill(); }, 150e3);
+    const child = spawn(process.execPath, args, { env }); let out = ""; const late = setTimeout(() => { out += "\n(took more than 240 s)"; child.kill(); }, 240e3);
     child.stdout.on("data", d => out += d); child.stderr.on("data", d => out += d); child.on("close", code => { clearTimeout(late); done({ code, out }); });
   });
   const game = (...args) => run(bin, ...args), sh = command => run(tinydock, "exec", "--vm", vm, "--cwd", "/mnt/host", command);

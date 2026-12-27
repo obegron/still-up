@@ -16,6 +16,11 @@ level can also be played by itself. Easy ones come first, and each teaches one o
 | Strangers | a break-in, a changed website, `pki` | `pki` done, puzzles exist |
 | Many machines | firewall, registry, swarm, Kubernetes | puzzles exist. Need several VMs |
 
+## Side jobs
+
+Hard puzzles outside the story, in any order. `start` never picks them by itself. `breakin` is done. Next those for one machine: `leak`, `firewall`,
+`cgroups`, `sysctl`, `flaky`. Then those for several: `checkout`, `cdn`, `registry`, `swarm`, `k8s`.
+
 ## Ideas
 
 - **A dashboard.** Players choose: get a finished one, or build the monitoring, alerts and repairs as a way of its own. The
