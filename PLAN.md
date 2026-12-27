@@ -31,9 +31,6 @@ Hard puzzles outside the story, in any order. `start` never picks them by itself
   the task again should be easier.
 - A local model as a colleague, or as an attacker (only if asked for). Every level must work without one.
 - `docker compose` in the machine. tinydock has it now.
-- **Behind the scenes: learning tinydock too**, without it taking over the game. After a solved level, one line offers
-  `npx still-up behind`: two or three tinydock commands to try on the machine that still runs. Whoever does not ask never sees more.
-  Later perhaps a side job where looking at the machine from outside is the point. To be tried with one level first.
 
 ## Rules for a level
 
