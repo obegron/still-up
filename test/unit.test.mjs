@@ -14,12 +14,13 @@ test("restore gives the original back, and keeps what the player made", t => {
   const dir = temp(t), a = path.join(dir, "a"), b = path.join(dir, "b"), keep = path.join(dir, "keep");
   fs.mkdirSync(path.join(a, "sub"), { recursive: true }); fs.writeFileSync(path.join(a, "sub/x"), "1"); fs.writeFileSync(path.join(a, "y"), "2");
   assert.equal(restore(a, b, keep), 0);
+  fs.utimesSync(path.join(a, "y"), 1000, 1000);
   const inode = fs.statSync(path.join(b, "sub/x")).ino;
   fs.writeFileSync(path.join(b, "sub/x"), "changed"); fs.writeFileSync(path.join(b, "mine"), "3"); fs.rmSync(path.join(b, "y"));
   assert.equal(restore(a, b, keep), 2);
   assert.equal(fs.readFileSync(path.join(b, "sub/x"), "utf8"), "1"); assert.equal(fs.readFileSync(path.join(b, "y"), "utf8"), "2");
   assert.equal(fs.statSync(path.join(b, "sub/x")).ino, inode);   // containers have it mounted
-  assert.ok(!fs.existsSync(path.join(b, "mine")));
+  assert.ok(!fs.existsSync(path.join(b, "mine"))); assert.equal(fs.statSync(path.join(b, "y")).mtimeMs, 1000e3);
   assert.equal(fs.readFileSync(path.join(keep, "sub/x"), "utf8"), "changed"); assert.equal(fs.readFileSync(path.join(keep, "mine"), "utf8"), "3");
 });
 

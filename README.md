@@ -26,6 +26,7 @@ a level are in `still-up` in your home folder. Edit them with what you like: the
 | `full` | We were on television | 1 of 5 | 15 min |
 | `update` | Friday, five to five | 2 of 5 | 20 min |
 | `midnight` | Everything is green | 3 of 5 | 45 min |
+| `backup` | The backup says OK | 3 of 5 | 45 min |
 | `pki` | It can't be us, we require certificates | 4 of 5 | 90 min |
 
 The folders named `spoilers` have the answers. Play first, read later.
@@ -34,6 +35,6 @@ All companies, people, customers and keys in the game are made up. The keys are 
 
 ## Working on it
 
-`npm test` takes a second. `npm run test:vm` plays every level in virtual machines, with right and wrong repairs, and needs some 14 GB of
+`npm test` takes a second. `npm run test:vm` plays every level in virtual machines, with right and wrong repairs, and needs some 18 GB of
 memory. `npm run test:vm hello` plays one. A level is a folder in `levels/`: `level.mjs` says what everybody may know, `files/` is what
 the player gets, and `spoilers/goals.mjs` has the story, the hints and the checks. What comes next is in [PLAN.md](PLAN.md).

@@ -1,9 +1,8 @@
 // SPOILERS. The story, the hints and the checks of level midnight. Play it first.
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { restore } from "../../../lib/files.mjs";
+import { elsewhen as at } from "../../../lib/elsewhen.mjs";
 
 const files = fileURLToPath(new URL("../files", import.meta.url));
 
@@ -18,23 +17,8 @@ curl -sS -m 20 --retry 3 --retry-delay 1 --retry-connrefused --cacert /ca --reso
 }
 const failed = async vm => ((await vm.exec("docker logs customers 2>&1")).out.match(/^\S+ \S+ failed:/gm) ?? []).length;
 
-// Does something at other times, and then puts back the clock, the files and nginx, as if nothing had happened.
-// The customers sleep meanwhile. `at` gets a time, but never goes back behind the time that it is.
-async function elsewhen(vm, dir, work) {
-  const now = async () => Number((await vm.mustExec("date -u +%s")).trim()) * 1000;
-  const text = ms => new Date(ms).toISOString().slice(0, 19).replace("T", " ");
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "still-up-")), copy = path.join(temp, "copy");
-  fs.cpSync(dir, copy, { recursive: true });
-  await vm.exec("docker pause customers");
-  const from = await now(), real = Date.now();
-  try { return await work(async time => vm.clock(text(Math.max(Date.parse(`${time}Z`), from)))); }
-  finally {
-    restore(copy, dir, path.join(temp, "changed"));
-    await vm.clock(text(from + Date.now() - real));
-    await vm.exec("docker rm -f still-up-nobody 2>/dev/null; docker start edge; docker exec edge nginx -s reload; docker unpause customers");
-    fs.rmSync(temp, { recursive: true });
-  }
-}
+// nginx has to read the files again that were put back
+const elsewhen = (vm, dir, work) => at({ vm, dir, sleeps: "customers", after: "docker rm -f still-up-nobody 2>/dev/null; docker start edge; docker exec edge nginx -s reload" }, work);
 
 const today = async vm => { const why = await visit(vm); return why ? [`Customers cannot visit the website now: ${why}`] : []; };
 
