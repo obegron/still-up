@@ -6,7 +6,7 @@ export async function hello(p) {
   await p.expect("up again", ["check"], 0, /Right! The website is back.*2 of 2: And tonight/);
   await p.expect("falls again", ["check"], 1, /20 seconds later/);
   await p.sh("docker start www; docker update --restart unless-stopped www; sleep 2");
-  await p.expect("gets up by itself", ["check"], 0, /got up by itself both times.*Level solved.*We were on television/);
+  await p.expect("gets up by itself", ["check"], 0, /got up by itself both times.*Level solved.*It works in the office/);
   await p.expect("reset", ["reset"], 0, /Going back.*1 of 2/);
   await p.expect("down after reset", ["check"], 1, /does not answer/);
   await p.sh("docker start www; sleep 2");
@@ -16,7 +16,7 @@ export async function hello(p) {
   await p.expect("does not fall", ["check"], 0, /did not even fall/);
   await p.expect("overview", [], 0, /Nobody answers solved/);
   p.dir = p.dir + "2";
-  await p.expect("the next level, from a machine that still runs", ["start", "--dir", p.dir], 0, /Stopping the machine of the last level.*Sorry, we could not save/);
+  await p.expect("the next level, from a machine that still runs", ["start", "--dir", p.dir], 0, /Stopping the machine of the last level.*Works for me/);
 }
 
 export async function full(p) {
