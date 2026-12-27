@@ -1,4 +1,4 @@
-// SPOILERS for the levels office, gone and hourly
+// SPOILERS for the levels office, settings, gone, bob and hourly
 export async function office(p) {
   await p.expect("start", ["start", "office", "--dir", p.dir], 0, /1 of 2: Works for me/);
   await p.expect("closed", ["check"], 1, /only in the machine itself/);
@@ -41,4 +41,39 @@ export async function hourly(p) {
   await p.expect("many parcels", ["check"], 1, /different parcels needed.*the program was gone/);
   p.edit("labels/server.mjs", ["  if (!made.has(number))", "  if (made.size > 100) made.delete(made.keys().next().value);\n  if (!made.has(number))"]); await p.sh("docker restart labels");
   await p.expect("solved", ["check"], 0, /never needed more.*Level solved/);
+}
+
+const FILE = "/etc/nordlys/settings.json";
+export async function settings(p) {
+  await p.expect("start", ["start", "settings", "--dir", p.dir], 0, /1 of 2: 000-0000/);
+  await p.expect("nothing done", ["check"], 1, /Not yet\. - The website still tells customers to call 000-0000\. $/);
+  p.edit("system.sh", ["--user node", "--user root"]); await p.sh("sh system.sh");
+  await p.expect("as root", ["check"], 1, /Not yet\. - The website runs as root now/);
+  p.edit("system.sh", ["--user root", "--user node"]); await p.sh(`chmod a+r ${FILE}; sh system.sh`);
+  await p.expect("for all", ["check"], 0, /shows 555-0190.*2 of 2/);
+  await p.expect("nothing done for the second", ["check"], 1, /8 to 18.*Anybody with an account/);
+  await p.sh(`sed -i 's/8 to 16/8 to 18/' ${FILE}`);
+  await p.expect("not started again", ["check"], 1, /does not say that you are open from 8 to 18/);
+  await p.sh(`chmod 600 ${FILE}; docker restart www`);
+  await p.expect("closed for the website too", ["check"], 1, /Not yet\. - The website still tells customers to call 000-0000\. $/);
+  await p.sh(`chown 1000 ${FILE}; docker restart www`);
+  await p.expect("solved", ["check"], 0, /Open until 18.*Level solved/);
+}
+
+export async function bob(p) {
+  await p.expect("start", ["start", "bob", "--dir", p.dir], 0, /1 of 2: We do not know/);
+  await p.expect("nothing done", ["check"], 1, /Not yet\. - The website does not know/);
+  p.edit("system.sh", ["PRICES=http://bob", "PRICES=http://prices"]); await p.sh("sh system.sh web");
+  await p.expect("only the name", ["check"], 1, /The website does not know/);
+  p.edit("system.sh", ["--name prices --restart unless-stopped", "--name prices --restart unless-stopped --network parcels"]);
+  const named = p.read("system.sh");
+  await p.sh("sh system.sh prices; sed -i \"s/PRICES=http:..prices/PRICES=http:\\/\\/$(docker inspect -f '{{.NetworkSettings.Networks.parcels.IPAddress}}' prices)/\" system.sh; sh system.sh web");
+  await p.expect("the address instead of the name", ["check"], 1, /started the containers again, in another order/);
+  p.write("system.sh", named); await p.sh("sh system.sh");
+  await p.expect("name and network", ["check"], 0, /89 kroner.*2 of 2/);
+  await p.expect("no Bob", ["check"], 1, /Not yet\. - The tablets in the vans do not know/);
+  await p.sh("docker rename prices bob");
+  await p.expect("the old name again", ["check"], 1, /Maja wants to keep that name/);
+  await p.sh("docker rename bob prices"); p.edit("system.sh", ["unless-stopped --network parcels \\\n      -v \"$PWD/prices", "unless-stopped --network parcels --network-alias bob \\\n      -v \"$PWD/prices"]); await p.sh("sh system.sh prices");
+  await p.expect("solved", ["check"], 0, /both get the same answer.*Level solved/);
 }

@@ -10,8 +10,8 @@ level can also be played by itself. Easy ones come first, and each teaches one o
 
 | Chapter | Levels | State |
 |---|---|---|
-| One van | `hello`, `office`, `full`, `gone`, `update` | done |
-| Growing | `hourly`, `midnight`, `backup`, a program that gets slower every day | the first two are done, a puzzle exists for the last |
+| One van | `hello`, `office`, `settings`, `full`, `gone`, `update` | done |
+| Growing | `bob`, `hourly`, `midnight`, `backup`, a program that gets slower every day | done but the last, for which a puzzle exists |
 | The big day | tickets for the tour of a famous (invented) singer are sent as parcels: a rush with a known date. Prepare, or be surprised. Scored by customers served and failed | idea |
 | Strangers | a break-in, a changed website, `pki` | `pki` done, puzzles exist |
 | Many machines | firewall, registry, swarm, Kubernetes | puzzles exist. Need several VMs |

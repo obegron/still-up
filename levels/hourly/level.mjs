@@ -1,6 +1,6 @@
 // What everybody may know about this level. The rest is in spoilers/: play first, read later.
 export default {
-  id: "hourly", chapter: 6, when: "May",
+  id: "hourly", chapter: 8, when: "May",
   title: "It restarts all the time",
   difficulty: 2, minutes: 25, roles: ["operations", "development"],
   learn: "memory: who uses it, who sets the limit, and why a program grows",

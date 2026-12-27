@@ -1,6 +1,6 @@
 // What everybody may know about this level. The rest is in spoilers/: play first, read later.
 export default {
-  id: "gone", chapter: 4, when: "April",
+  id: "gone", chapter: 5, when: "April",
   title: "Everything new, everything gone",
   difficulty: 2, minutes: 20, roles: ["operations"],
   learn: "what is in a container, and what stays when it is replaced",

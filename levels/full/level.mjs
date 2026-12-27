@@ -1,6 +1,6 @@
 // What everybody may know about this level. The rest is in spoilers/: play first, read later.
 export default {
-  id: "full", chapter: 3, when: "March",
+  id: "full", chapter: 4, when: "March",
   title: "We were on television",
   difficulty: 1, minutes: 15, roles: ["operations"],
   learn: "disks: what is on them, and what may go",

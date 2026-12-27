@@ -24,9 +24,11 @@ a level are in `still-up` in your home folder. Edit them with what you like: the
 |---|---|---|---|
 | `hello` | Nobody answers | 1 of 5 | 10 min |
 | `office` | It works in the office | 1 of 5 | 15 min |
+| `settings` | Where are my settings? | 1 of 5 | 15 min |
 | `full` | We were on television | 1 of 5 | 15 min |
 | `gone` | Everything new, everything gone | 2 of 5 | 20 min |
 | `update` | Friday, five to five | 2 of 5 | 20 min |
+| `bob` | Who is Bob? | 2 of 5 | 20 min |
 | `hourly` | It restarts all the time | 2 of 5 | 25 min |
 | `midnight` | Everything is green | 3 of 5 | 45 min |
 | `backup` | The backup says OK | 3 of 5 | 45 min |

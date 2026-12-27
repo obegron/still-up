@@ -1,6 +1,6 @@
 // What everybody may know about this level. The rest is in spoilers/: play first, read later.
 export default {
-  id: "update", chapter: 5, when: "April",
+  id: "update", chapter: 6, when: "April",
   title: "Friday, five to five",
   difficulty: 2, minutes: 20, roles: ["operations", "development"],
   learn: "images and versions, going back, what stands between two programs",
