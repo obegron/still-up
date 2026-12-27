@@ -11,7 +11,7 @@ export async function hello(p) {
   await p.expect("down after reset", ["check"], 1, /does not answer/);
   await p.sh("docker start www; sleep 2");
   await p.expect("up", ["check"], 0, /2 of 2/);
-  p.edit("www/server.mjs", ["const number = decodeURIComponent(req.url.slice(\"/track?number=\".length));", "let number = req.url.slice(14); try { number = decodeURIComponent(number); } catch {}"]);
+  p.edit("www/server.mjs", ['decodeURIComponent(url.searchParams.get("number"))', 'url.searchParams.get("number")']);
   await p.sh("docker restart www; sleep 2");
   await p.expect("does not fall", ["check"], 0, /did not even fall/);
   await p.expect("overview", [], 0, /Nobody answers solved/);

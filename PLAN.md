@@ -21,6 +21,9 @@ level can also be played by itself. Easy ones come first, and each teaches one o
 - **A dashboard.** Players choose: get a finished one, or build the monitoring, alerts and repairs as a way of its own. The
   finished one is a small page of the game: requests, errors, response time, what answers. It shows the symptom, never the cause.
   Later: a dashboard that is green while customers are not served.
+- **The mission beside the terminal**, in a browser or a window of its own, like `--web` and `--app` of tinydock: the messages,
+  the current task, hints and check at the side. The plain terminal stays, because it feels like a real machine. There too, reading
+  the task again should be easier.
 - A local model as a colleague, or as an attacker (only if asked for). Every level must work without one.
 - `docker compose` in the machine, when tinydock has it.
 

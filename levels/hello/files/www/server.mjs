@@ -12,8 +12,9 @@ const server = http.createServer((req, res) => {
   console.log(`${new Date().toISOString()} ${req.method} ${req.url}`);
   res.setHeader("content-type", "text/html");
   if (req.url === "/") return res.end(page("Your parcel, on its way", "Three people, one van, and we know every street."));
-  if (req.url.startsWith("/track?number=")) {
-    const number = decodeURIComponent(req.url.slice("/track?number=".length));
+  const url = new URL(req.url, "http://www");
+  if (url.pathname === "/track") {
+    const number = decodeURIComponent(url.searchParams.get("number"));
     return res.end(page(`Parcel ${safe(number)}`, "It is in the van."));
   }
   res.statusCode = 404;
