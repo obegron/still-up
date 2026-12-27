@@ -53,9 +53,9 @@ export async function wrong(p) {
   await begin(p);
   await p.sh("awk '$3 == \"192.0.2.77\" || $3 == \"203.0.113.9\" { print $1 }' proxy.log > intruder.txt");
   await p.expect("the scanner, and one address", ["check"], 1, /2 requests of the intruder are not.*52 of your numbers/);
-  await p.sh(`rm intruder.txt; ${WHO}`); await p.expect("who", ["check"], 0, /2 of 5/);   // tinydock 0.35.2 keeps the end of a longer file
+  await p.sh(WHO); await p.expect("who", ["check"], 0, /2 of 5/);
   await p.sh("seq 1 1840 > taken.txt"); await p.expect("everybody", ["check"], 1, /Not yet\. - \d+ customers are in your list of whom nobody can prove/);
-  await p.sh(`rm taken.txt; ${WHAT}`); await p.expect("what", ["check"], 0, /3 of 5/);
+  await p.sh(WHAT); await p.expect("what", ["check"], 0, /3 of 5/);
   await p.sh(COPY); await p.sh("docker exec shop rm /app/plugins/metrics.py"); await p.sh(DATABASE);
   await p.expect("only the file is deleted", ["check"], 1, /Something still sends|After that, the intruder came by/);
   await p.expect("reset", ["reset"], 0, /Going back/);
