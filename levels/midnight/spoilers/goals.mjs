@@ -6,7 +6,8 @@ import { elsewhen as at } from "../../../lib/elsewhen.mjs";
 
 const files = fileURLToPath(new URL("../files", import.meta.url));
 
-export const prepare = vm => vm.mustExec("apk add --no-cache openssl");   // before the clock moves: downloads need the real date
+// Before the clock moves, as downloads need the real date. One that hangs is tried again
+export const prepare = vm => vm.mustExec("for i in 1 2 3; do timeout 60 apk add --no-cache openssl && exit 0; done; exit 1");
 
 // The website, as somebody sees it who comes for the first time. Has its own CA file: the player's could be changed.
 async function visit(vm) {
