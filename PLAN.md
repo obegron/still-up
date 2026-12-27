@@ -1,0 +1,31 @@
+# Plan
+
+No causes or answers here, so that people who want to play can read it.
+
+## The story
+
+Nordlys Parcels grows from one container to a cluster. The same people all the way: Ingrid (customer service), Jonas (built the
+first system, always somewhere else), Maja (the first developer). Operations keep it up, developers bring new versions. Every
+level can also be played by itself. Easy ones come first, and each teaches one or two things that later ones need.
+
+| Chapter | Levels | State |
+|---|---|---|
+| One van | `hello`, `full`, `update` | done |
+| Growing | a backup that says OK, a program that gets slower every day, a certificate that ends at midnight | puzzles exist, to be cut into levels |
+| The big day | tickets for the tour of a famous (invented) singer are sent as parcels: a rush with a known date. Prepare, or be surprised. Scored by customers served and failed | idea |
+| Strangers | a break-in, a changed website, `pki` | `pki` done, puzzles exist |
+| Many machines | firewall, registry, swarm, Kubernetes | puzzles exist. Need several VMs |
+
+## Ideas
+
+- **A dashboard.** Players choose: get a finished one, or build the monitoring, alerts and repairs as a way of its own. The
+  finished one is a small page of the game: requests, errors, response time, what answers. It shows the symptom, never the cause.
+  Later: a dashboard that is green while customers are not served.
+- A local model as a colleague, or as an attacker (only if asked for). Every level must work without one.
+- `docker compose` in the machine, when tinydock has it.
+
+## Rules for a level
+
+- Checks look at what customers get, not at how it was repaired. Any good repair passes.
+- "Not yet" says what is wrong for whom, and never why.
+- A play test shows: it fails before the repair, passes after at least one right one, and still fails after the usual half repairs.

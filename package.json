@@ -1,0 +1,13 @@
+{
+  "name": "still-up",
+  "version": "0.1.0",
+  "description": "A learning game: something is broken, and you are on call. Repair real machines in a virtual machine on your own computer",
+  "keywords": ["game", "learning", "linux", "docker", "devops", "security", "on-call"],
+  "repository": { "type": "git", "url": "git+https://github.com/obegron/still-up.git" },
+  "type": "module",
+  "bin": { "still-up": "bin/still-up.mjs" },
+  "files": ["bin/", "lib/", "levels/"],
+  "engines": { "node": ">=22.15" },
+  "scripts": { "test": "node --test test/*.test.mjs", "test:vm": "node test/play.mjs" },
+  "dependencies": { "tinydock": "^0.34.0" }
+}

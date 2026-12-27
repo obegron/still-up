@@ -2,8 +2,37 @@
 
 It is three in the morning. Is the site still up? Are you? Learn operations, networking and security by repairing real machines.
 
-Each level is a small company with a problem: real Linux, real Docker, real logs. Look around, find the cause, repair it while
-the customers keep coming, and let the game check your work. Nothing can go wrong on your computer: it all runs in a virtual
-machine by [tinydock](https://github.com/obegron/tinydock), without root and without Docker installed.
+You are the one at Nordlys Parcels who knows about computers. Three people, one van, one website. The company grows, developers
+bring new versions, strangers knock at the door, and you keep it up. Each level is a real problem: real Linux, real Docker, real
+logs. Look around, find the cause, repair it, and let the game check your work.
 
-**There is nothing to play yet.** The first level is in the making: *"It can't be us, we require certificates."*
+```sh
+npx still-up              # the levels, and where you are
+npx still-up start        # begin the story, or play any level by its name
+npx still-up shell        # look around in the machine
+npx still-up hint         # a small hint, then a bigger one
+npx still-up check        # is it right?
+npx still-up reset        # everything back to the beginning
+npx still-up stop
+```
+
+You need Node.js 22.15 or newer, about 2 GB of free memory, and the internet at the start of a level. Nothing can go wrong on your computer: it all runs
+in a virtual machine by [tinydock](https://github.com/obegron/tinydock), without root and without Docker installed. Your files for
+a level are in `still-up` in your home folder. Edit them with what you like: the machine sees the same files.
+
+| Level | | Difficulty | Time |
+|---|---|---|---|
+| `hello` | Nobody answers | 1 of 5 | 10 min |
+| `full` | We were on television | 1 of 5 | 15 min |
+| `update` | Friday, five to five | 2 of 5 | 20 min |
+| `pki` | It can't be us, we require certificates | 4 of 5 | 90 min |
+
+The folders named `spoilers` have the answers. Play first, read later.
+
+All companies, people, customers and keys in the game are made up. The keys are public: never use them for anything else.
+
+## Working on it
+
+`npm test` takes a second. `npm run test:vm` plays every level in virtual machines, with right and wrong repairs, and needs some 12 GB of
+memory. `npm run test:vm hello` plays one. A level is a folder in `levels/`: `level.mjs` says what everybody may know, `files/` is what
+the player gets, and `spoilers/goals.mjs` has the story, the hints and the checks. What comes next is in [PLAN.md](PLAN.md).

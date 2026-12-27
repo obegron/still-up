@@ -1,0 +1,39 @@
+// Plays levels in VMs of their own, through the command line, as a player would.
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const bin = fileURLToPath(new URL("../bin/still-up.mjs", import.meta.url)), tinydock = fileURLToPath(new URL("../bin/tinydock.mjs", import.meta.resolve("tinydock")));
+export const base = fs.mkdtempSync(path.join(os.tmpdir(), "still-up-play-"));
+let bad = 0;
+export const failed = why => { bad++; console.log(`FAIL ${why}`); };
+export function player(name) {
+  const home = path.join(base, name), dir = path.join(home, "files"), vm = `still-up-test-${name}-${process.pid}`, env = { ...process.env, STILL_UP_HOME: home, STILL_UP_VM: vm };
+  const run = (...args) => new Promise(done => {
+    const child = spawn(process.execPath, args, { env }); let out = ""; const late = setTimeout(() => { out += "\n(took more than 150 s)"; child.kill(); }, 150e3);
+    child.stdout.on("data", d => out += d); child.stderr.on("data", d => out += d); child.on("close", code => { clearTimeout(late); done({ code, out }); });
+  });
+  const game = (...args) => run(bin, ...args), sh = command => run(tinydock, "exec", "--vm", vm, "--cwd", "/mnt/host", command);
+  const file = f => path.join(dir, f), read = f => fs.readFileSync(file(f), "utf8"), write = (f, text) => fs.writeFileSync(file(f), text);
+  async function expect(what, args, code, pattern) {
+    const from = Date.now(), result = await game(...args), ok = result.code === code && pattern.test(result.out.replace(/\s+/g, " "));
+    if (!ok) bad++;
+    console.log(`${ok ? "ok  " : "FAIL"} ${name}: ${what} (${((Date.now() - from) / 1000).toFixed(1)} s)${ok ? "" : `\n--- exit code ${result.code}, wanted ${code} and ${pattern}\n${result.out}---`}`);
+  }
+  // Writes a file again with some of its text replaced
+  const edit = (f, ...pairs) => { let text = read(f); for (const [from, to] of pairs) { if (!text.includes(from)) throw new Error(`${f} has no ${from}`); text = text.replaceAll(from, to); } write(f, text); };
+  return { edit, dir, game, sh, read, write, expect, file };
+}
+// Runs players at the same time, and stops the machine of each at the end
+export async function play(players) {
+  await Promise.all(Object.entries(players).map(async ([name, scenario]) => {
+    const p = player(name), from = Date.now();
+    try { await scenario(p); } catch (error) { failed(`${name}: ${error.stack}`); }
+    await p.game("stop");
+    console.log(`     ${name} is done after ${((Date.now() - from) / 1000).toFixed(0)} s`);
+  }));
+  fs.rmSync(base, { recursive: true });
+  console.log(bad ? `${bad} FAILED` : "all right"); process.exitCode = bad ? 1 : 0;
+}
