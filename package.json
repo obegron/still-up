@@ -9,5 +9,5 @@
   "files": ["bin/", "lib/", "levels/"],
   "engines": { "node": ">=22.15" },
   "scripts": { "test": "node --test test/*.test.mjs", "test:vm": "node test/play.mjs" },
-  "dependencies": { "tinydock": "^0.34.0" }
+  "dependencies": { "tinydock": "^0.35.1" }
 }
