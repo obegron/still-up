@@ -11,6 +11,7 @@ import { restore } from "../lib/files.mjs";
 import * as breakin from "../levels/breakin/spoilers/goals.mjs";
 import * as stars from "../levels/stars/spoilers/goals.mjs";
 import * as faster from "../levels/faster/spoilers/goals.mjs";
+import * as flaky from "../levels/flaky/spoilers/goals.mjs";
 import * as firewall from "../levels/firewall/spoilers/goals.mjs";
 import * as invoices from "../levels/invoices/spoilers/goals.mjs";
 import * as knock from "../levels/knock/spoilers/goals.mjs";
@@ -110,6 +111,13 @@ test("twice as fast: which line is at fault", t => {
   const dir = temp(t), say = text => { fs.writeFileSync(path.join(dir, "lines.txt"), text); return faster.lines(dir).join(); }, all = Object.entries(faster.FAULTS);
   assert.equal(say(all.map(([who, key]) => `${who}: ${key} = 1`).join("\n")), ""); assert.match(say("door net/ipv4/ip_forward\nmoves vm.swappiness"), /^moves: vm\.swappiness is not the one.*begins with boards.*begins with spectators\.$/);
   const conf = fs.readFileSync(new URL("../levels/faster/files/99-fast.conf", import.meta.url), "utf8"); for (const [, key] of all) assert.match(conf, new RegExp(`^${key} = `, "m"));
+});
+
+test("just run it again: what red.txt may say", t => {
+  const dir = temp(t), say = text => { fs.writeFileSync(path.join(dir, "red.txt"), text); return flaky.lines(dir); };
+  assert.deepEqual(say("mail shop SLOW=1500\nnewest shop STILL=1\n# later\ncoupon test OTHERS=1 SLOW=10\ndelivery test CLOCK=23:30\n").wrong, []);
+  assert.match(say("mail shop SLOW=1;reboot").wrong.join(), /this is none/); assert.match(say("mail SLOW=1").wrong.join(), /shop or test/); assert.match(say("mail shop SLOW=1").wrong.join(), /no line for newest/);
+  assert.equal(Object.keys(flaky.FAULTY).length, 5); assert.equal(new Set([flaky.GOOD, ...Object.values(flaky.FAULTY), ...Object.values(flaky.FOR_CI)].map(files => JSON.stringify(files))).size, 8);
 });
 
 test("the firewall: what is open and should not be, and the other way round", t => {
