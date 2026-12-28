@@ -27,13 +27,16 @@ export function player(name) {
   const edit = (f, ...pairs) => { let text = read(f); for (const [from, to] of pairs) { if (!text.includes(from)) throw new Error(`${f} has no ${from}`); text = text.replaceAll(from, to); } write(f, text); };
   return { edit, dir, game, sh, read, write, expect, file };
 }
-// Runs players at the same time, and stops the machine of each at the end
-export async function play(players) {
-  await Promise.all(Object.entries(players).map(async ([name, scenario]) => {
-    const p = player(name), from = Date.now();
-    try { await scenario(p); } catch (error) { failed(`${name}: ${error.stack}`); }
-    await p.game("stop");
-    console.log(`     ${name} is done after ${((Date.now() - from) / 1000).toFixed(0)} s`);
+// Runs players, four at the same time, and stops the machine of each at the end. More at once only slow each other down
+export async function play(players, atOnce = Number(process.env.STILL_UP_AT_ONCE) || 4) {
+  const waiting = Object.entries(players);
+  await Promise.all(Array.from({ length: atOnce }, async () => {
+    for (let next; (next = waiting.shift());) {
+      const [name, scenario] = next, p = player(name), from = Date.now();
+      try { await scenario(p); } catch (error) { failed(`${name}: ${error.stack}`); }
+      await p.game("stop");
+      console.log(`     ${name} is done after ${((Date.now() - from) / 1000).toFixed(0)} s`);
+    }
   }));
   fs.rmSync(base, { recursive: true });
   console.log(bad ? `${bad} FAILED` : "all right"); process.exitCode = bad ? 1 : 0;

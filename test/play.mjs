@@ -1,4 +1,4 @@
-// Plays the levels in VMs, all at the same time: npm run test:vm   or only some: npm run test:vm hello pki
+// Plays the levels in VMs, four at the same time: npm run test:vm   or only some: npm run test:vm hello pki
 import * as backup from "./play-backup.mjs";
 import * as breakin from "./play-breakin.mjs";
 import * as easy from "./play-easy.mjs";

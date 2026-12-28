@@ -53,6 +53,7 @@ All companies, people, customers and keys in the game are made up. The keys are 
 
 ## Working on it
 
-`npm test` takes a second. `npm run test:vm` plays every level in virtual machines, with right and wrong repairs, and needs some 28 GB of
-memory. `npm run test:vm hello` plays one. A level is a folder in `levels/`: `level.mjs` says what everybody may know, `files/` is what
-the player gets, and `spoilers/goals.mjs` has the story, the hints and the checks. What comes next is in [PLAN.md](PLAN.md).
+`npm test` takes a second. `npm run test:vm` plays every level in virtual machines, with right and wrong repairs, four at a time: about 35
+minutes, and some 9 GB of memory. `npm run test:vm hello` plays one. A level is a folder in `levels/`: `level.mjs` says what everybody may
+know, `files/` is what the player gets, and `spoilers/goals.mjs` has the story, the hints and the checks. What comes next is in
+[PLAN.md](PLAN.md).
