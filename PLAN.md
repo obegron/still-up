@@ -11,7 +11,7 @@ level can also be played by itself. Easy ones come first, and each teaches one o
 | Chapter | Levels | State |
 |---|---|---|
 | One van | `hello`, `office`, `settings`, `full`, `gone`, `update` | done |
-| Growing | `bob`, `hourly`, `midnight`, `backup`, a program that gets slower every day | done but the last, for which a puzzle exists |
+| Growing | `bob`, `hourly`, `invoices`, `midnight`, `slow`, `backup` | done. Still to come, between `slow` and `backup`: "Which version was it?" |
 | The big day | tickets for the tour of a famous (invented) singer are sent as parcels: a rush with a known date. Prepare, or be surprised. Scored by customers served and failed | idea |
 | Strangers | a break-in, a changed website, `pki` | `pki` done, puzzles exist |
 | Many machines | firewall, registry, swarm, Kubernetes | puzzles exist. Need several VMs |
@@ -35,5 +35,6 @@ Hard puzzles outside the story, in any order. `start` never picks them by itself
 ## Rules for a level
 
 - Checks look at what customers get, not at how it was repaired. Any good repair passes.
+- No verdict depends on how fast the computer is. Where something is slow, count the work that it makes, and not the seconds.
 - "Not yet" says what is wrong for whom, and never why.
 - A play test shows: it fails before the repair, passes after at least one right one, and still fails after the usual half repairs.

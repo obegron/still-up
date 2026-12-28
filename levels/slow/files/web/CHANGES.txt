@@ -1,0 +1,3 @@
+18 August, Maja:  Customers can write the number of their parcel in small letters too: np-000123 is NP-000123.
+ 3 August, Maja:  The page for the vans shows the customer and the town of each stop. Before, it was only the number.
+14 July, Maja:    The first version with a real database!

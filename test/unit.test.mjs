@@ -8,6 +8,7 @@ import { gzipSync } from "node:zlib";
 import { catalogue } from "../lib/cli.mjs";
 import { restore } from "../lib/files.mjs";
 import * as breakin from "../levels/breakin/spoilers/goals.mjs";
+import * as invoices from "../levels/invoices/spoilers/goals.mjs";
 import * as leak from "../levels/leak/spoilers/goals.mjs";
 import { goals, judge, make, parse } from "../levels/pki/spoilers/goals.mjs";
 
@@ -81,6 +82,16 @@ test("the lamp shop: what each kind of request uses up", () => {
   assert.deepEqual(leak.found("lamp 12", 20).map(row => row[0]), Array.from({ length: 11 }, (_, i) => 1260 + i));
   assert.equal(leak.found("lamp 1", 90).length, 200);   // never more
   assert.equal(leak.found("lamp 7", 17)[0][2], 17);
+});
+
+test("the invoices: missing, wrong and right ones", t => {
+  const dir = temp(t); invoices.make(dir);
+  assert.match(invoices.missing(dir).join(), /^There are no invoices for 8 days, the first is 2026-06-01\.$/);
+  const write = (day, lines) => fs.writeFileSync(path.join(dir, `jobs/invoices/${day}.csv`), `${lines.join("\n")}\n`);
+  for (let d = 1; d <= 8; d++) write(`2026-06-0${d}`, invoices.invoices(`2026-06-0${d}`).reverse());
+  assert.deepEqual(invoices.missing(dir), []);
+  write("2026-06-03", invoices.invoices("2026-06-04")); assert.match(invoices.missing(dir).join(), /^The invoices of 2026-06-03 do not fit/);
+  fs.rmSync(path.join(dir, "jobs/invoices/2026-05-31.csv")); assert.match(invoices.missing(dir).join(), /old invoices of 2026-05-31 are gone/);
 });
 
 test("every level has what the player needs", async () => {

@@ -8,11 +8,12 @@ import { fileURLToPath } from "node:url";
 const bin = fileURLToPath(new URL("../bin/still-up.mjs", import.meta.url)), tinydock = fileURLToPath(new URL("../bin/tinydock.mjs", import.meta.resolve("tinydock")));
 export const base = fs.mkdtempSync(path.join(os.tmpdir(), "still-up-play-"));
 let bad = 0;
+const LIMIT = process.env.TINYDOCK_JIT === "0" ? 900 : 240;   // seconds. Without its JIT, tinydock is several times slower, and the verdicts must be the same
 export const failed = why => { bad++; console.log(`FAIL ${why}`); };
 export function player(name) {
   const home = path.join(base, name), dir = path.join(home, "files"), vm = `still-up-test-${name}-${process.pid}`, env = { ...process.env, STILL_UP_HOME: home, STILL_UP_VM: vm };
   const run = (...args) => new Promise(done => {
-    const child = spawn(process.execPath, args, { env }); let out = ""; const late = setTimeout(() => { out += "\n(took more than 240 s)"; child.kill(); }, 240e3);
+    const child = spawn(process.execPath, args, { env }); let out = ""; const late = setTimeout(() => { out += `\n(took more than ${LIMIT} s)`; child.kill(); }, LIMIT * 1e3);
     child.stdout.on("data", d => out += d); child.stderr.on("data", d => out += d); child.on("close", code => { clearTimeout(late); done({ code, out }); });
   });
   const game = (...args) => run(bin, ...args), sh = command => run(tinydock, "exec", "--vm", vm, "--cwd", "/mnt/host", command);
