@@ -1,0 +1,35 @@
+# The ferry company has two machines: tinydock-1 stands in Nes, and tinydock-2 on the other shore, in Hamre
+x-service: &service
+  image: node:24-alpine
+  init: true
+  command: node /ferry/ferry.mjs
+  volumes: ["/mnt/host/ferry:/ferry:ro"]
+  networks: [inside]
+
+services:
+  # The website, once on each shore. Each one has port 8080 of its own machine
+  page:
+    <<: *service
+    environment: { NAME: page }
+    ports: [{ target: 8000, published: 8080, mode: host }]
+    deploy: { mode: global }
+  bookings:
+    <<: *service
+    environment: { NAME: bookings }
+    deploy: { replicas: 2 }
+  seats:
+    <<: *service
+    environment: { NAME: seats }
+    ports: ["8081:8000"]   # since Tuesday: the captain looks here how many are coming
+    deploy: { placement: { constraints: [node.hostname == tinydock-2] } }
+  timetable:
+    <<: *service
+    environment: { NAME: timetable }
+    deploy: { placement: { constraints: [node.hostname == tinydock-2] } }
+  directory:
+    <<: *service
+    environment: { NAME: directory }
+    deploy: { placement: { constraints: [node.hostname == tinydock-1] } }
+
+networks:
+  inside: { driver: overlay }

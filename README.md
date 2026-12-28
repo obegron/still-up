@@ -16,7 +16,7 @@ npx still-up reset        # everything back to the beginning
 npx still-up stop
 ```
 
-You need Node.js 22.15 or newer, about 2 GB of free memory (6 GB for a level with several machines), and the internet at the start of a level. Nothing can go wrong on your computer: it all runs
+You need Node.js 22.15 or newer, about 2 GB of free memory (4 to 6 GB for a level with several machines), and the internet at the start of a level. Nothing can go wrong on your computer: it all runs
 in a virtual machine by [tinydock](https://github.com/obegron/tinydock), without root and without Docker installed. Your files for
 a level are in `still-up` in your home folder. Edit them with what you like: the machine sees the same files.
 
@@ -44,6 +44,7 @@ Side jobs are hard, belong to no story, and can be played in any order:
 | Side job | | Difficulty | Time |
 |---|---|---|---|
 | `cdn` | My sister sees something else | 4 of 5 | 3 hours |
+| `swarm` | It depends on the shore | 4 of 5 | 2 to 3 hours, two machines |
 | `leak` | It always dies in the afternoon | 4 of 5 | 2 hours |
 | `stars` | Counting stars | 4 of 5 | 2 hours |
 | `faster` | Twice as fast | 5 of 5 | 2 to 3 hours |

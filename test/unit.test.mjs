@@ -12,6 +12,7 @@ import * as breakin from "../levels/breakin/spoilers/goals.mjs";
 import * as stars from "../levels/stars/spoilers/goals.mjs";
 import * as faster from "../levels/faster/spoilers/goals.mjs";
 import * as registry from "../levels/registry/spoilers/goals.mjs";
+import * as swarm from "../levels/swarm/spoilers/goals.mjs";
 import * as cdn from "../levels/cdn/spoilers/goals.mjs";
 import { BAD, GOOD, visits } from "../levels/cdn/spoilers/world.mjs";
 import * as checkout from "../levels/checkout/spoilers/goals.mjs";
@@ -121,6 +122,13 @@ test("release day: what machines.txt may say", () => {
   const right = "Machine 1: version 2\nmachine 2: 1\nmachine 3: nothing\nturned away by the line\n";
   assert.deepEqual(registry.seen(right), []); assert.match(registry.seen().join(), /no file/); assert.match(registry.seen("machine 9: x").join(), /do not understand/);
   assert.match(registry.seen(right.replace("nothing", "2").replace("2: 1", "2: 2")).join(), /machines 2 and 3 do not/); assert.match(registry.seen(right.replace("line", "docker")).join(), /not docker/);
+});
+
+test("it depends on the shore: what found.txt may say", () => {
+  assert.deepEqual(swarm.found("Bookings asks seats at an address of the network ingress\n"), []); assert.deepEqual(swarm.found("# yes\nbookings asks seats at an address of ingress."), []);
+  assert.match(swarm.found().join(), /no file/); assert.match(swarm.found("a\nb").join(), /one line/); assert.match(swarm.found("the seats are wrong").join(), /do not understand/);
+  assert.match(swarm.found("bookings asks boats at an address of the network ingress").join(), /no service boats/); assert.match(swarm.found("page asks bookings at an address of the network ingress").join(), /another reason/);
+  assert.match(swarm.found("bookings asks seats at an address of the network docker_gwbridge").join(), /not one of the network docker_gwbridge/);
 });
 
 test("my sister sees something else: pages, rules and letters", () => {
