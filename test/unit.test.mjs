@@ -1,4 +1,5 @@
 // SPOILERS. Needs no VM: npm test
+import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -8,6 +9,7 @@ import { gzipSync } from "node:zlib";
 import { catalogue } from "../lib/cli.mjs";
 import { restore } from "../lib/files.mjs";
 import * as breakin from "../levels/breakin/spoilers/goals.mjs";
+import * as stars from "../levels/stars/spoilers/goals.mjs";
 import * as firewall from "../levels/firewall/spoilers/goals.mjs";
 import * as invoices from "../levels/invoices/spoilers/goals.mjs";
 import * as knock from "../levels/knock/spoilers/goals.mjs";
@@ -94,6 +96,13 @@ test("the invoices: missing, wrong and right ones", t => {
   assert.deepEqual(invoices.missing(dir), []);
   write("2026-06-03", invoices.invoices("2026-06-04")); assert.match(invoices.missing(dir).join(), /^The invoices of 2026-06-03 do not fit/);
   fs.rmSync(path.join(dir, "jobs/invoices/2026-05-31.csv")); assert.match(invoices.missing(dir).join(), /old invoices of 2026-05-31 are gone/);
+});
+
+test("counting stars: awk counts what the check expects, and ps is read rightly", t => {
+  const dir = temp(t); stars.make(dir); const awk = night => execFileSync("awk", ["-f", "count.awk", `nights/${night}/001.pic`], { cwd: dir, encoding: "utf8" }).trim();
+  for (const night of ["clear", "meteors"]) assert.equal(Number(awk(night)), stars.stars(stars.NIGHTS[night]["001.pic"]));
+  const list = stars.read("PID RSS COMMAND\n 12 1m sh limits.sh nights/clear\n 13 800 sh night.sh nights/clear\n 14 12m awk -f count.awk nights/clear/001.pic\n 15 30m docker run --name night x sh /night/night.sh\n 16 700 sh -c while sleep 3 night.sh-progress\n 17 900 ps -o pid,rss,args");
+  assert.deepEqual(list.map(p => p.pid), ["13", "14", "16"]); assert.equal(Math.round(list[1].mb), 12);
 });
 
 test("the firewall: what is open and should not be, and the other way round", t => {

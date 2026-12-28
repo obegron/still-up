@@ -44,6 +44,7 @@ Side jobs are hard, belong to no story, and can be played in any order:
 | Side job | | Difficulty | Time |
 |---|---|---|---|
 | `leak` | It always dies in the afternoon | 4 of 5 | 2 hours |
+| `stars` | Counting stars | 4 of 5 | 2 hours |
 | `firewall` | The wall with holes | 5 of 5 | 2 to 3 hours |
 | `breakin` | Somebody was in the flower shop | 5 of 5 | 2 to 3 hours |
 

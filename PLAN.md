@@ -18,8 +18,8 @@ level can also be played by itself. Easy ones come first, and each teaches one o
 
 ## Side jobs
 
-Hard puzzles outside the story, in any order. `start` never picks them by itself. `leak`, `breakin` and `firewall` are done. Next those for one machine:
-`cgroups`, `sysctl`, `flaky`. Then those for several: `checkout`, `cdn`, `registry`, `swarm`, `k8s`.
+Hard puzzles outside the story, in any order. `start` never picks them by itself. `leak`, `breakin`, `firewall` and `stars` (the puzzle cgroups) are done. Next
+those for one machine: `sysctl`, `flaky`. Then those for several: `checkout`, `cdn`, `registry`, `swarm`, `k8s`.
 
 ## Ideas
 
