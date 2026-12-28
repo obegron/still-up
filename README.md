@@ -38,6 +38,7 @@ Side jobs are hard, belong to no story, and can be played in any order:
 
 | Side job | | Difficulty | Time |
 |---|---|---|---|
+| `leak` | It always dies in the afternoon | 4 of 5 | 2 hours |
 | `breakin` | Somebody was in the flower shop | 5 of 5 | 2 to 3 hours |
 
 The folders named `spoilers` have the answers. Play first, read later.
@@ -46,6 +47,6 @@ All companies, people, customers and keys in the game are made up. The keys are 
 
 ## Working on it
 
-`npm test` takes a second. `npm run test:vm` plays every level in virtual machines, with right and wrong repairs, and needs some 18 GB of
+`npm test` takes a second. `npm run test:vm` plays every level in virtual machines, with right and wrong repairs, and needs some 24 GB of
 memory. `npm run test:vm hello` plays one. A level is a folder in `levels/`: `level.mjs` says what everybody may know, `files/` is what
 the player gets, and `spoilers/goals.mjs` has the story, the hints and the checks. What comes next is in [PLAN.md](PLAN.md).

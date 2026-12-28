@@ -8,6 +8,7 @@ import { gzipSync } from "node:zlib";
 import { catalogue } from "../lib/cli.mjs";
 import { restore } from "../lib/files.mjs";
 import * as breakin from "../levels/breakin/spoilers/goals.mjs";
+import * as leak from "../levels/leak/spoilers/goals.mjs";
 import { goals, judge, make, parse } from "../levels/pki/spoilers/goals.mjs";
 
 const temp = t => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), "still-up-test-")); t.after(() => fs.rmSync(dir, { recursive: true })); return dir; };
@@ -71,6 +72,15 @@ test("the flower shop: both lists of numbers, and the evidence", async t => {
   assert.match(breakin.evidence(dir).join(), /^In evidence\/, the data/);
   fs.writeFileSync(path.join(dir, "evidence/data.gz"), gzipSync([...breakin.data().taken].map(id => `1|A B;c${id}@mail.example;1234`).join("\n")));
   assert.deepEqual(breakin.evidence(dir), []);
+});
+
+test("the lamp shop: what each kind of request uses up", () => {
+  const all = { connections: ["/article/lamp-{n}", "/article/lamp-7", "/article/99999999999", "/search?q=lamp&max=cheap"], memory: ["/search?q=lamp&newsletter={n}", "/search?q=lamp+3&max=20&newsletter={n}", "/search?q=lamp+{n}"],
+    log: ["/search?q=lamp", "/search?q=lamp+1&max=50", "/basket?user=u1&add={n}"], undefined: ["/article/7", "/article/{n}", "/health", "/search", "/basket?user=u{n}", "/basket?user=u1&add=lamp", "/nothing/{n}"] };
+  for (const [what, requests] of Object.entries(all)) for (const request of requests) assert.equal(String(leak.usesUp(request)), what, request);
+  assert.deepEqual(leak.found("lamp 12", 20).map(row => row[0]), Array.from({ length: 11 }, (_, i) => 1260 + i));
+  assert.equal(leak.found("lamp 1", 90).length, 200);   // never more
+  assert.equal(leak.found("lamp 7", 17)[0][2], 17);
 });
 
 test("every level has what the player needs", async () => {
