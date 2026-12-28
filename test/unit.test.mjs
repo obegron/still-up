@@ -8,6 +8,7 @@ import { gzipSync } from "node:zlib";
 import { catalogue } from "../lib/cli.mjs";
 import { restore } from "../lib/files.mjs";
 import * as breakin from "../levels/breakin/spoilers/goals.mjs";
+import * as firewall from "../levels/firewall/spoilers/goals.mjs";
 import * as invoices from "../levels/invoices/spoilers/goals.mjs";
 import * as leak from "../levels/leak/spoilers/goals.mjs";
 import { goals, judge, make, parse } from "../levels/pki/spoilers/goals.mjs";
@@ -92,6 +93,16 @@ test("the invoices: missing, wrong and right ones", t => {
   assert.deepEqual(invoices.missing(dir), []);
   write("2026-06-03", invoices.invoices("2026-06-04")); assert.match(invoices.missing(dir).join(), /^The invoices of 2026-06-03 do not fit/);
   fs.rmSync(path.join(dir, "jobs/invoices/2026-05-31.csv")); assert.match(invoices.missing(dir).join(), /old invoices of 2026-05-31 are gone/);
+});
+
+test("the firewall: what is open and should not be, and the other way round", t => {
+  const dir = temp(t), audit = lines => { fs.writeFileSync(path.join(dir, "open.txt"), lines.join("\n")); return firewall.goals[0].check({ dir }); };
+  assert.ok(audit(firewall.HOLES).right); assert.match(audit(firewall.HOLES.slice(1)).wrong.join(), /^1 connections/); assert.match(audit([...firewall.HOLES, "10.50.0.5 9100"]).wrong.join(), /^This one is allowed/);
+  for (const hole of firewall.HOLES) { const [from, port] = hole.split(" "); assert.ok(!firewall.allowed(from, Number(port)), hole); }
+  const all = Object.keys(firewall.WHO).flatMap(from => [80, 22, 9100, 6379, 3000].map(port => [from, port])), good = all.map(q => firewall.allowed(...q));
+  assert.equal(good.filter(Boolean).length, 14); assert.deepEqual(firewall.judge(all, good), []);
+  assert.match(firewall.judge([["10.60.0.5", 6379]], [false]).join(), /The studio \(10\.60\.0\.5\) does not reach the playlist/);
+  assert.match(firewall.judge([["10.60.0.5", 6379, "172.17.0.2"]], [true]).join(), /own address/);
 });
 
 test("every level has what the player needs", async () => {

@@ -18,7 +18,7 @@ level can also be played by itself. Easy ones come first, and each teaches one o
 
 ## Side jobs
 
-Hard puzzles outside the story, in any order. `start` never picks them by itself. `leak` and `breakin` are done. Next those for one machine: `firewall`,
+Hard puzzles outside the story, in any order. `start` never picks them by itself. `leak`, `breakin` and `firewall` are done. Next those for one machine:
 `cgroups`, `sysctl`, `flaky`. Then those for several: `checkout`, `cdn`, `registry`, `swarm`, `k8s`.
 
 ## Ideas
