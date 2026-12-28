@@ -10,6 +10,7 @@ import { restore } from "../lib/files.mjs";
 import * as breakin from "../levels/breakin/spoilers/goals.mjs";
 import * as firewall from "../levels/firewall/spoilers/goals.mjs";
 import * as invoices from "../levels/invoices/spoilers/goals.mjs";
+import * as knock from "../levels/knock/spoilers/goals.mjs";
 import * as leak from "../levels/leak/spoilers/goals.mjs";
 import { goals, judge, make, parse } from "../levels/pki/spoilers/goals.mjs";
 
@@ -103,6 +104,17 @@ test("the firewall: what is open and should not be, and the other way round", t 
   assert.equal(good.filter(Boolean).length, 14); assert.deepEqual(firewall.judge(all, good), []);
   assert.match(firewall.judge([["10.60.0.5", 6379]], [false]).join(), /The studio \(10\.60\.0\.5\) does not reach the playlist/);
   assert.match(firewall.judge([["10.60.0.5", 6379, "172.17.0.2"]], [true]).join(), /own address/);
+});
+
+test("somebody is knocking: what the two logs tell", t => {
+  const dir = temp(t); knock.make(dir); const edge = fs.readFileSync(path.join(dir, "log/edge.log"), "utf8").trim().split("\n").map(line => line.split(" "));
+  const inside = new Set(edge.filter(l => l[3].startsWith("/office") && l[4] === "200").map(l => l[1])), logged = new Set(edge.filter(l => l[3] === "/login" && l[4] === "303").map(l => l[1]));
+  assert.deepEqual([...inside].filter(a => !logged.has(a)), ["203.0.113.140"]);   // the only one inside without a login
+  assert.deepEqual(edge.map(l => l[0]), edge.map(l => l[0]).sort()); assert.ok(edge.at(-1)[0] < "2026-10-21T08:15");
+  const guessed = edge.findLast(l => l[1] === "203.0.113.66" && l[4] === "303")[0], office = fs.readFileSync(path.join(dir, "log/office.log"), "utf8");
+  assert.ok(office.includes(`${guessed.slice(0, 19).replace("T", " ")} login jonas ok`)); assert.equal(JSON.parse(fs.readFileSync(path.join(dir, "office/sessions.json")))[knock.STOLEN].since, guessed.slice(0, 19).replace("T", " "));
+  const say = text => { fs.writeFileSync(path.join(dir, "intruder.txt"), text); return knock.intruder(dir).join(); };
+  assert.equal(say("Jonas:\n203.0.113.66, 203.0.113.140"), ""); assert.match(say("jonas 203.0.113.66"), /again later/); assert.match(say("maja jonas 203.0.113.66 203.0.113.140"), /not the only one/);
 });
 
 test("every level has what the player needs", async () => {

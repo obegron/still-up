@@ -12,9 +12,9 @@ level can also be played by itself. Easy ones come first, and each teaches one o
 |---|---|---|
 | One van | `hello`, `office`, `settings`, `full`, `gone`, `update` | done |
 | Growing | `bob`, `hourly`, `invoices`, `midnight`, `slow`, `version`, `backup` | done |
-| The big day | tickets for the tour of a famous (invented) singer are sent as parcels: a rush with a known date. Prepare, or be surprised. Scored by customers served and failed | idea |
-| Strangers | a break-in, a changed website, `pki` | `pki` done, puzzles exist |
-| Many machines | firewall, registry, swarm, Kubernetes | puzzles exist. Need several VMs |
+| Strangers | `knock`, and `pki` after the big day | done |
+| The big day | `rush`: tickets for a tour are sent as parcels, a rush with a known day and hour. Scored by the people who saw an error | done |
+| Many machines | registry, swarm, Kubernetes | as side jobs. They need several VMs |
 
 ## Side jobs
 

@@ -1,6 +1,6 @@
 // What everybody may know about this level. The rest is in spoilers/: play first, read later.
 export default {
-  id: "pki", chapter: 14, when: "December",
+  id: "pki", chapter: 16, when: "December",
   title: "It can't be us, we require certificates",
   difficulty: 4, minutes: 90, roles: ["security", "network"],
   learn: "nginx, TLS certificates, reading logs",

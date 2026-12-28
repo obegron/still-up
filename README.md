@@ -35,6 +35,8 @@ a level are in `still-up` in your home folder. Edit them with what you like: the
 | `slow` | Slow since Tuesday | 3 of 5 | 35 min |
 | `version` | Which version was it? | 2 of 5 | 20 min |
 | `backup` | The backup says OK | 3 of 5 | 45 min |
+| `knock` | Somebody is knocking | 3 of 5 | 45 min |
+| `rush` | Ten o'clock | 4 of 5 | 90 min |
 | `pki` | It can't be us, we require certificates | 4 of 5 | 90 min |
 
 Side jobs are hard, belong to no story, and can be played in any order:
