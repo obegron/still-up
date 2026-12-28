@@ -11,6 +11,8 @@ import { restore } from "../lib/files.mjs";
 import * as breakin from "../levels/breakin/spoilers/goals.mjs";
 import * as stars from "../levels/stars/spoilers/goals.mjs";
 import * as faster from "../levels/faster/spoilers/goals.mjs";
+import * as cdn from "../levels/cdn/spoilers/goals.mjs";
+import { BAD, GOOD, visits } from "../levels/cdn/spoilers/world.mjs";
 import * as checkout from "../levels/checkout/spoilers/goals.mjs";
 import * as flaky from "../levels/flaky/spoilers/goals.mjs";
 import * as firewall from "../levels/firewall/spoilers/goals.mjs";
@@ -114,7 +116,16 @@ test("twice as fast: which line is at fault", t => {
   const conf = fs.readFileSync(new URL("../levels/faster/files/99-fast.conf", import.meta.url), "utf8"); for (const [, key] of all) assert.match(conf, new RegExp(`^${key} = `, "m"));
 });
 
-test("everything is green: the circle and the books", () => {
+test("my sister sees something else: pages, rules and letters", () => {
+  const page = (parts, extra = "") => ({ status: 200, headers: {}, body: `${parts["header.html"]}<form action="/order"></form><script>${parts["order.js"]}</script>${extra}${parts["footer.html"]}` });
+  assert.deepEqual(cdn.judge(page(GOOD)), []); assert.equal(cdn.judge(page(BAD)).length, 5); assert.match(cdn.judge(page(GOOD, "<script src=//x.test/a.js></script>")).join(), /not the bakery's/); assert.match(cdn.judge({ status: 0 }).join(), /does not answer/);
+  const rules = (text, body = '<script src="/order.js"></script>') => cdn.policy({ headers: text ? { "content-security-policy": text } : {}, body });
+  assert.deepEqual(rules("default-src 'none'; script-src 'self'; form-action 'self'"), []); assert.match(rules("").join(), /not told/); assert.match(rules("default-src 'self' https:; form-action 'self'").join(), /also run/);
+  assert.match(rules("default-src 'self'; form-action 'self'", "<script>1</script>").join(), /not even run/); assert.match(rules("script-src 'self'; form-action 'self'").join(), /still send/); assert.match(rules("default-src 'self'").join(), /form could/);
+  const { robbed } = visits(); assert.deepEqual(cdn.letter(robbed.join("\n")), []); assert.equal(robbed.length, 98); assert.match(cdn.letter("c1").join(), /no customer/);
+});
+
+test("a blog wrote about us: the circle and the books", () => {
   const right = "orders waits for payments\npayments waits for orders\norders waits for a connection\ncustomers 4\n";
   assert.deepEqual(checkout.circle(right), []); assert.match(checkout.circle().join(), /no file/); assert.match(checkout.circle(right + "db waits for me").join(), /do not understand/);
   assert.match(checkout.circle(right.replace("4", "3")).join(), /with so few/); assert.match(checkout.circle(right + "gateway waits for orders").join(), /One line does not/);

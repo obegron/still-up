@@ -43,10 +43,11 @@ Side jobs are hard, belong to no story, and can be played in any order:
 
 | Side job | | Difficulty | Time |
 |---|---|---|---|
+| `cdn` | My sister sees something else | 4 of 5 | 3 hours |
 | `leak` | It always dies in the afternoon | 4 of 5 | 2 hours |
 | `stars` | Counting stars | 4 of 5 | 2 hours |
 | `faster` | Twice as fast | 5 of 5 | 2 to 3 hours |
-| `checkout` | Everything is green | 5 of 5 | 4 hours |
+| `checkout` | A blog wrote about us | 5 of 5 | 4 hours |
 | `flaky` | Just run it again | 5 of 5 | 3 hours |
 | `firewall` | The wall with holes | 5 of 5 | 2 to 3 hours |
 | `breakin` | Somebody was in the flower shop | 5 of 5 | 2 to 3 hours |

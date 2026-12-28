@@ -19,8 +19,8 @@ level can also be played by itself. Easy ones come first, and each teaches one o
 ## Side jobs
 
 Hard puzzles outside the story, in any order. `start` never picks them by itself. `leak`, `breakin`, `firewall`, `stars` (the puzzle
-cgroups), `faster` (sysctl), `flaky` and `checkout` are done, all in
-one machine. Next: `cdn`, `registry`, `swarm`, `k8s`. The last two need several machines.
+cgroups), `faster` (sysctl), `flaky`, `checkout` and `cdn` are done, all
+in one machine. Next: `registry`, `swarm`, `k8s`. The last two need several machines.
 
 ## Ideas
 
@@ -30,6 +30,10 @@ one machine. Next: `cdn`, `registry`, `swarm`, `k8s`. The last two need several 
 - **The mission beside the terminal**, in a browser or a window of its own, like `--web` and `--app` of tinydock: the messages,
   the current task, hints and check at the side. The plain terminal stays, because it feels like a real machine. There too, reading
   the task again should be easier.
+- **The museum of 32 bits** (side job, 3 of 5, funny): the night of 2038-01-19 in a small museum of old computers. Its owner accepts
+  only 32 bits in his software, on principle, so a repair with 64 bits does not pass. All services have the same trouble, and his
+  oldest exhibits are from before 1970. He is a character of his own, with a name of his own. Needs the tinydock after 0.39.0,
+  whose clock goes to 2099.
 - A local model as a colleague, or as an attacker (only if asked for). Every level must work without one.
 - `docker compose` in the machine. tinydock has it now.
 
