@@ -90,12 +90,11 @@ export function circle(text) {
 async function busy(vm) {
   await listening(vm);
   const wrong = await connections(vm); if (wrong.length) return wrong;
-  const { from, before } = await begin(vm), answers = await crowd(vm, 40, 70), silent = answers.filter(({ status }) => !status).length, paid = answers.filter(({ state }) => state === "paid").length;
-  if (silent) wrong.push(`40 customers ordered at the same moment. ${silent} of them never got an answer.`);
-  // On a slow computer, a shop with short limits sends many away. That is no fault as long as the books are right
+  const { from, before } = await begin(vm), answers = await crowd(vm, 40, 70), silent = answers.filter(({ status }) => !status).length;
+  if (silent) return [`40 customers ordered at the same moment. ${silent} of them never got an answer.`];
+  const { wrong: books, now } = await settled(vm, 75, from, before), names = new Set(answers.map(({ customer }) => customer)), paid = now.paid.filter(([, customer]) => names.has(customer)).length;
+  // Counted at the end, and only a few: on a slow computer, a shop with short limits sends many away, or tells them later. That is no fault as long as the books are right
   if (paid < 4) wrong.push(`Of 40 customers at the same moment, ${paid} could buy something. It is fine to send some away when it is full, but not nearly all.`);
-  if (silent) return wrong;
-  const { wrong: books, now } = await settled(vm, 40, from, before);
   wrong.push(...books, ...told(answers, now));
   if (!wrong.length && (await crowd(vm, 1, 40))[0].state !== "paid") wrong.push("After the crowd, a single customer could not buy anything.");
   return wrong;
@@ -113,7 +112,7 @@ async function frozen(vm) {
     if (happy) wrong.push(`${story}, and ${happy} customers were told that they have paid.`);
     if (!browsing) wrong.push(`${story}, and then nobody could see the articles.`);
     if (silent) return wrong;
-    const { wrong: books, now } = await settled(vm, 45, from, before);
+    const { wrong: books, now } = await settled(vm, 75, from, before);
     wrong.push(...[...books, ...told(answers, now)].map(text => `${story}, and later it did again. ${text}`));
     if (!wrong.length && (await crowd(vm, 1, 40))[0].state !== "paid") wrong.push(`${story}, and later it did again. But a customer who came then could not buy anything.`);
     if (wrong.length) return wrong;
@@ -158,7 +157,7 @@ export async function after(vm) {
 
 export const goals = [
   {
-    id: "circle", title: "Everything is green",
+    id: "circle", title: "A blog wrote about us",
     message: `Thursday, 02:40. Your telephone.
 
 RUNA: A blog has written about our benches! Ten minutes later, nobody could buy anything. The page just turns and turns.
@@ -256,7 +255,7 @@ YOU: All the difference in the world. If somebody says nothing, then you do not 
 - The articles can be seen while the payments are silent.
 - When the silent one is back, it goes on with everything that it has got. Within half a minute, everything must fit together again by itself: who was charged has a paid order, a paid order has its goods, and all other goods are in the warehouse. Nobody is charged twice.`,
     hints: [
-      "urlopen(..., timeout=5) gives up after five seconds. Each program that asks must have more patience than the one that it asks, or the customer hears nothing of the result. But giving up does not mean that it did not happen: the request lies there, and will be done later.",
+      "urlopen(..., timeout=5) gives up after five seconds. Each program that asks must have more patience than the one that it asks, or the customer hears nothing of the result. But giving up does not mean that it did not happen: the request lies there, and will be done later. So who gives up while waiting for an order may say \"pending\", but never \"error\".",
       "Write down what you are about to do before you do it, as a state of the order: new, charging, paid, cancelled. Then a thread in orders can finish what was left over, every second or so, also after a crash.",
       "The payments: an order that is charged already is not charged again. So for an order in the state charging, just ask again until there is an answer. Until then it is \"pending\", for the customer too.",
       "The stock: it should know for which order something is reserved, for example in a table reservations with the number of the order as its key. Then you can say \"give back what order 812 has\", as often as you like. And if that comes before the late reservation, the stock must remember it, and refuse that one.",

@@ -14,6 +14,10 @@ def answer(path, body):
             return call("http://stock/articles")
     except urllib.error.HTTPError as error:
         return error.code, json.load(error)
+    except TimeoutError:
+        if path != "/checkout":
+            raise
+        return 202, {"state": "pending"}   # no answer is not a no: the order may still be paid
 
 
 serve(answer)

@@ -5,13 +5,13 @@ import { failed } from "./player.mjs";
 const good = name => fs.readFileSync(new URL(`../levels/checkout/spoilers/good/${name}`, import.meta.url), "utf8"), PROGRAMS = ["web.py", "gateway.py", "orders.py", "stock.py"];
 const CIRCLE = "orders waits for payments\npayments waits for orders\norders waits for a connection\ncustomers 4\n", ORDERS = "shop/orders.py", WEB = "shop/web.py";
 const BOOKS = `docker exec db psql -U postgres -c "update stock s set amount = d.amount - (select sum(o.amount) from orders o where o.article = s.article and o.state = 'paid') from delivered d where d.article = s.article"`;
-const begin = async p => { await p.expect("start", ["start", "checkout", "--dir", p.dir], 0, /1 of 5: Everything is green/); p.write("circle.txt", CIRCLE); await p.expect("circle", ["check"], 0, /That is the circle.*2 of 5/); };
+const begin = async p => { await p.expect("start", ["start", "checkout", "--dir", p.dir], 0, /1 of 5: A blog wrote about us/); p.write("circle.txt", CIRCLE); await p.expect("circle", ["check"], 0, /That is the circle.*2 of 5/); };
 const open = async p => { await p.sh(`docker restart -t 1 orders && ${BOOKS}`); await p.expect("open again", ["check"], 0, /The shop sells.*3 of 5/); };
 const build = async (p, names = "stock payments orders gateway") => { const { out } = await p.sh(`sh system.sh ${names} 2>&1; for i in $(seq 60); do curl -sf -m 5 -o /dev/null http://127.0.0.1:8400/articles && echo IT ANSWERS && break; sleep 1; done`); if (!/IT ANSWERS/.test(out)) failed(`the shop does not come up\n${out}`); };
 const repaired = async p => { for (const name of PROGRAMS) p.write(`shop/${name}`, good(name)); await build(p); };
 
 export async function right(p) {
-  await p.expect("start", ["start", "checkout", "--dir", p.dir], 0, /1 of 5: Everything is green/);
+  await p.expect("start", ["start", "checkout", "--dir", p.dir], 0, /1 of 5: A blog wrote about us/);
   const { out } = await p.sh("sh customers.sh 1 5; docker ps --format '{{.Names}} {{.Status}}'"); if (!/ 0 no answer/.test(out) || /unhealthy/.test(out)) failed(`checkout-right: it does not hang, or not everything is green\n${out}`);
   await p.expect("no file", ["check"], 1, /no file circle\.txt/);
   p.write("circle.txt", "gateway waits for orders\norders waits for payments\ncustomers 40\n"); await p.expect("half a circle", ["check"], 1, /not closed yet.*One line does not belong/);

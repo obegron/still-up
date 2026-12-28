@@ -9,7 +9,8 @@ from psycopg_pool import ConnectionPool
 
 from web import call, serve
 
-pool = ConnectionPool("host=db dbname=postgres user=orders password=shop", min_size=4, max_size=4, timeout=4, open=True)
+pool = ConnectionPool("host=db dbname=postgres user=orders password=shop", min_size=4, max_size=4, timeout=15, open=True)
+places = threading.Semaphore(6)   # so many orders at a time. With more, all are slow, and none is ready in time
 
 
 def query(sql, *values):   # has a connection only for this moment, and never while we wait for others
@@ -32,6 +33,15 @@ def charge(number, amount):
 
 
 def create(body):
+    if not places.acquire(timeout=8):
+        return 503, {"error": "too many customers. Nothing was ordered"}
+    try:
+        return order(body)
+    finally:
+        places.release()
+
+
+def order(body):
     number = query("insert into orders (customer, article, amount, state) values (%s, %s, %s, 'new') returning id", body["customer"], body["article"], body["amount"])[0][0]
     try:
         left = call("http://stock/reserve", {"order": number, "article": body["article"], "amount": body["amount"]})["left"]
@@ -52,7 +62,7 @@ def finish():
     query("alter table orders add column if not exists since timestamptz not null default now()")
     while True:
         try:
-            query("update orders set state = 'cancelled' where state = 'new' and since < now() - interval '1 minute'")
+            query("update orders set state = 'cancelled' where state = 'new' and since < now() - interval '30 seconds'")
             for number, article, amount in query("select id, article, amount from orders where state = 'cancelled' and not released order by id limit 50"):
                 call("http://stock/release", {"order": number, "article": article, "amount": amount})
                 query("update orders set released = true where id = %s", number)
