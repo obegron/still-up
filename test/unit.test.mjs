@@ -10,6 +10,7 @@ import { catalogue } from "../lib/cli.mjs";
 import { restore } from "../lib/files.mjs";
 import * as breakin from "../levels/breakin/spoilers/goals.mjs";
 import * as stars from "../levels/stars/spoilers/goals.mjs";
+import * as faster from "../levels/faster/spoilers/goals.mjs";
 import * as firewall from "../levels/firewall/spoilers/goals.mjs";
 import * as invoices from "../levels/invoices/spoilers/goals.mjs";
 import * as knock from "../levels/knock/spoilers/goals.mjs";
@@ -103,6 +104,12 @@ test("counting stars: awk counts what the check expects, and ps is read rightly"
   for (const night of ["clear", "meteors"]) assert.equal(Number(awk(night)), stars.stars(stars.NIGHTS[night]["001.pic"]));
   const list = stars.read("PID RSS COMMAND\n 12 1m sh limits.sh nights/clear\n 13 800 sh night.sh nights/clear\n 14 12m awk -f count.awk nights/clear/001.pic\n 15 30m docker run --name night x sh /night/night.sh\n 16 700 sh -c while sleep 3 night.sh-progress\n 17 900 ps -o pid,rss,args");
   assert.deepEqual(list.map(p => p.pid), ["13", "14", "16"]); assert.equal(Math.round(list[1].mb), 12);
+});
+
+test("twice as fast: which line is at fault", t => {
+  const dir = temp(t), say = text => { fs.writeFileSync(path.join(dir, "lines.txt"), text); return faster.lines(dir).join(); }, all = Object.entries(faster.FAULTS);
+  assert.equal(say(all.map(([who, key]) => `${who}: ${key} = 1`).join("\n")), ""); assert.match(say("door net/ipv4/ip_forward\nmoves vm.swappiness"), /^moves: vm\.swappiness is not the one.*begins with boards.*begins with spectators\.$/);
+  const conf = fs.readFileSync(new URL("../levels/faster/files/99-fast.conf", import.meta.url), "utf8"); for (const [, key] of all) assert.match(conf, new RegExp(`^${key} = `, "m"));
 });
 
 test("the firewall: what is open and should not be, and the other way round", t => {

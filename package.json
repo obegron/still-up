@@ -32,6 +32,6 @@
     "test:vm": "node test/play.mjs"
   },
   "dependencies": {
-    "tinydock": "^0.38.1"
+    "tinydock": "^0.39.0"
   }
 }

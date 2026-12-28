@@ -23,13 +23,23 @@ const connections = [QUERY, `    db = ready.pop() if ready else connect()
 `];
 const memory = [KEPT, `    asked = parse_qs(urlparse(address).query)
     key = asked["q"][0], asked.get("max", ["1000"])[0]
-    if key not in results:
+    found = results.get(key)
+    if found is None:
         if len(results) > 100:
             results.clear()
-        results[key] = query("select id, name, price from articles where name like %s and price <= %s::int limit 200", key[0] + "%", key[1])
-    return results[key]
+        found = results[key] = query("select id, name, price from articles where name like %s and price <= %s::int limit 200", key[0] + "%", key[1])
+    return found
 `];
-const FEW = "    if len(results) > 500:\n        results.pop(next(iter(results)))\n" + KEPT;   // whole addresses, but not many
+// Whole addresses, but not many. Several visitors come at the same time, so nobody may count on what is still in there
+const FEW = `    found = results.get(address)
+    if found is None:
+        asked = parse_qs(urlparse(address).query)
+        if len(results) > 500:
+            results.pop(next(iter(list(results))), None)
+        found = results[address] = query("select id, name, price from articles where name like %s and price <= %s::int limit 200",
+                                         asked["q"][0] + "%", asked.get("max", ["1000"])[0])
+    return found
+`;
 const slim = [LINE, 'journal.write(json.dumps({"time": started, "path": self.path[:500], "bytes": len(json.dumps(answer))}) + "\\n")'];
 const log = [[OPEN, `journal = logging.getLogger("requests"); journal.setLevel(logging.INFO)
 journal.addHandler(logging.handlers.RotatingFileHandler("/var/log/shop/requests.log", maxBytes=2_000_000, backupCount=1))

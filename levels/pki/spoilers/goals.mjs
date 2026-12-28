@@ -48,6 +48,8 @@ async function attack(vm) {
   const set = `ID=${id} CODE=${code}\n`, read = name => fs.readFileSync(path.join(here, name), "utf8");
   const certs = [path.join(files, "certs"), path.join(here, "certs")].flatMap(dir => fs.readdirSync(dir).filter(f => /\.(crt|key)$/.test(f))
     .map(f => `cat > /c/${f} <<'END'\n${fs.readFileSync(path.join(dir, f), "utf8")}END\n`)).join("");
+  // Programs that have just been started do not listen at once, and that is no fault of the player
+  await vm.exec(`docker exec edge sh -c 'for i in $(seq 40); do curl -s -m 5 -o /dev/null http://www:3000/ && curl -s -m 5 -o /dev/null http://partner-api:3000/ && break; sleep 0.5; done'`);
   const [internet, partners, log] = await Promise.all([
     vm.exec(box("internet", "203.0.113.98"), { input: set + read("probe-internet.sh") }),
     vm.exec(box("partners", "198.51.100.98"), { input: `mkdir -p /c\n${certs}${set}${read("probe-partners.sh")}` }),
