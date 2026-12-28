@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const bin = fileURLToPath(new URL("../bin/still-up.mjs", import.meta.url)), tinydock = fileURLToPath(new URL("../bin/tinydock.mjs", import.meta.resolve("tinydock")));
 export const base = fs.mkdtempSync(path.join(os.tmpdir(), "still-up-play-"));
 let bad = 0;
-const LIMIT = process.env.TINYDOCK_JIT === "0" ? 900 : 240;   // seconds. Without its JIT, tinydock is several times slower, and the verdicts must be the same
+const LIMIT = process.env.TINYDOCK_JIT === "0" ? 1800 : 600;   // seconds. Without its JIT, tinydock is several times slower, and the verdicts must be the same
 export const failed = why => { bad++; console.log(`FAIL ${why}`); };
 export function player(name) {
   const home = path.join(base, name), dir = path.join(home, "files"), vm = `still-up-test-${name}-${process.pid}`, env = { ...process.env, STILL_UP_HOME: home, STILL_UP_VM: vm };
@@ -16,7 +16,7 @@ export function player(name) {
     const child = spawn(process.execPath, args, { env }); let out = ""; const late = setTimeout(() => { out += `\n(took more than ${LIMIT} s)`; child.kill(); }, LIMIT * 1e3);
     child.stdout.on("data", d => out += d); child.stderr.on("data", d => out += d); child.on("close", code => { clearTimeout(late); done({ code, out }); });
   });
-  const game = (...args) => run(bin, ...args), sh = command => run(tinydock, "exec", "--vm", vm, "--cwd", "/mnt/host", command);
+  const game = (...args) => run(bin, ...args), sh = (command, on) => run(tinydock, "exec", "--vm", on ? `${vm}/${on}` : vm, "--cwd", "/mnt/host", command);
   const file = f => path.join(dir, f), read = f => fs.readFileSync(file(f), "utf8"), write = (f, text) => fs.writeFileSync(file(f), text);
   async function expect(what, args, code, pattern) {
     const from = Date.now(), result = await game(...args), ok = result.code === code && pattern.test(result.out.replace(/\s+/g, " "));
@@ -29,15 +29,22 @@ export function player(name) {
 }
 // Runs players, four at the same time, and stops the machine of each at the end. More at once only slow each other down
 export async function play(players, atOnce = Number(process.env.STILL_UP_AT_ONCE) || 4) {
-  const waiting = Object.entries(players);
-  await Promise.all(Array.from({ length: atOnce }, async () => {
-    for (let next; (next = waiting.shift());) {
-      const [name, scenario] = next, p = player(name), from = Date.now();
-      try { await scenario(p); } catch (error) { failed(`${name}: ${error.stack}`); }
-      await p.game("stop");
-      console.log(`     ${name} is done after ${((Date.now() - from) / 1000).toFixed(0)} s`);
-    }
-  }));
+  const waiting = Object.entries(players); if (!waiting.length) failed("nothing was played: no level begins with that name");
+  const one = async (name, scenario) => {
+    const p = player(name), from = Date.now();
+    try { await scenario(p); } catch (error) { failed(`${name}: ${error.stack}`); }
+    await p.game("stop");
+    console.log(`     ${name} is done after ${((Date.now() - from) / 1000).toFixed(0)} s`);
+  };
+  // A level with three machines counts as two players
+  const cost = name => name.startsWith("registry") ? Math.min(2, atOnce) : 1; let free = atOnce;
+  await new Promise(done => {
+    const go = () => {
+      if (!waiting.length && free === atOnce) return done();
+      while (waiting.length && cost(waiting[0][0]) <= free) { const [name, scenario] = waiting.shift(); free -= cost(name); one(name, scenario).then(() => { free += cost(name); go(); }); }
+    };
+    go();
+  });
   fs.rmSync(base, { recursive: true });
   console.log(bad ? `${bad} FAILED` : "all right"); process.exitCode = bad ? 1 : 0;
 }

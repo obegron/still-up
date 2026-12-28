@@ -16,7 +16,7 @@ npx still-up reset        # everything back to the beginning
 npx still-up stop
 ```
 
-You need Node.js 22.15 or newer, about 2 GB of free memory, and the internet at the start of a level. Nothing can go wrong on your computer: it all runs
+You need Node.js 22.15 or newer, about 2 GB of free memory (6 GB for a level with several machines), and the internet at the start of a level. Nothing can go wrong on your computer: it all runs
 in a virtual machine by [tinydock](https://github.com/obegron/tinydock), without root and without Docker installed. Your files for
 a level are in `still-up` in your home folder. Edit them with what you like: the machine sees the same files.
 
@@ -48,6 +48,7 @@ Side jobs are hard, belong to no story, and can be played in any order:
 | `stars` | Counting stars | 4 of 5 | 2 hours |
 | `faster` | Twice as fast | 5 of 5 | 2 to 3 hours |
 | `checkout` | A blog wrote about us | 5 of 5 | 4 hours |
+| `registry` | Release day | 5 of 5 | 4 hours, three machines |
 | `flaky` | Just run it again | 5 of 5 | 3 hours |
 | `firewall` | The wall with holes | 5 of 5 | 2 to 3 hours |
 | `breakin` | Somebody was in the flower shop | 5 of 5 | 2 to 3 hours |
@@ -58,7 +59,7 @@ All companies, people, customers and keys in the game are made up. The keys are 
 
 ## Working on it
 
-`npm test` takes a second. `npm run test:vm` plays every level in virtual machines, with right and wrong repairs, four at a time: about 35
-minutes, and some 9 GB of memory. `npm run test:vm hello` plays one. A level is a folder in `levels/`: `level.mjs` says what everybody may
+`npm test` takes a second. `npm run test:vm` plays every level in virtual machines, with right and wrong repairs, four at a time: more than
+an hour, and some 12 GB of memory. `npm run test:vm hello` plays one. A level is a folder in `levels/`: `level.mjs` says what everybody may
 know, `files/` is what the player gets, and `spoilers/goals.mjs` has the story, the hints and the checks. What comes next is in
 [PLAN.md](PLAN.md).

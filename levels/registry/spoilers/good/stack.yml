@@ -1,0 +1,12 @@
+# SPOILERS. One machine after the other, and the new one must be healthy before the old one goes. The port belongs to all
+# machines together, so each of them answers through any that is well
+services:
+  site:
+    image: ${IMAGE}
+    environment: { MACHINE: "{{.Node.Hostname}}" }
+    ports: [{ target: 80, published: 8080 }]
+    deploy:
+      mode: global
+      update_config: { parallelism: 1, order: start-first, failure_action: rollback, monitor: 5s }
+      rollback_config: { parallelism: 1, order: start-first }
+      restart_policy: { condition: any, delay: 2s }

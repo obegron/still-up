@@ -1,0 +1,9 @@
+# SPOILERS. Both may run on any machine. Their images are on each machine already, so they need no registry to start.
+# The data is in the folder that all machines share
+services:
+  registry:
+    image: registry:2
+    volumes: ["/mnt/host/registry-data:/var/lib/registry"]
+  line:
+    image: 127.0.0.1:5000/line:latest
+    ports: ["5000:5000"]

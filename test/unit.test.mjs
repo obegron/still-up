@@ -11,6 +11,7 @@ import { restore } from "../lib/files.mjs";
 import * as breakin from "../levels/breakin/spoilers/goals.mjs";
 import * as stars from "../levels/stars/spoilers/goals.mjs";
 import * as faster from "../levels/faster/spoilers/goals.mjs";
+import * as registry from "../levels/registry/spoilers/goals.mjs";
 import * as cdn from "../levels/cdn/spoilers/goals.mjs";
 import { BAD, GOOD, visits } from "../levels/cdn/spoilers/world.mjs";
 import * as checkout from "../levels/checkout/spoilers/goals.mjs";
@@ -114,6 +115,12 @@ test("twice as fast: which line is at fault", t => {
   const dir = temp(t), say = text => { fs.writeFileSync(path.join(dir, "lines.txt"), text); return faster.lines(dir).join(); }, all = Object.entries(faster.FAULTS);
   assert.equal(say(all.map(([who, key]) => `${who}: ${key} = 1`).join("\n")), ""); assert.match(say("door net/ipv4/ip_forward\nmoves vm.swappiness"), /^moves: vm\.swappiness is not the one.*begins with boards.*begins with spectators\.$/);
   const conf = fs.readFileSync(new URL("../levels/faster/files/99-fast.conf", import.meta.url), "utf8"); for (const [, key] of all) assert.match(conf, new RegExp(`^${key} = `, "m"));
+});
+
+test("release day: what machines.txt may say", () => {
+  const right = "Machine 1: version 2\nmachine 2: 1\nmachine 3: nothing\nturned away by the line\n";
+  assert.deepEqual(registry.seen(right), []); assert.match(registry.seen().join(), /no file/); assert.match(registry.seen("machine 9: x").join(), /do not understand/);
+  assert.match(registry.seen(right.replace("nothing", "2").replace("2: 1", "2: 2")).join(), /machines 2 and 3 do not/); assert.match(registry.seen(right.replace("line", "docker")).join(), /not docker/);
 });
 
 test("my sister sees something else: pages, rules and letters", () => {

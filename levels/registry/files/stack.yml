@@ -1,0 +1,10 @@
+# The timetable, once on each machine
+services:
+  site:
+    image: 127.0.0.1:5000/site:latest
+    environment: { MACHINE: "{{.Node.Hostname}}" }
+    ports: [{ target: 80, published: 8080, mode: host }]
+    deploy:
+      mode: global
+      update_config: { parallelism: 0, failure_action: continue }
+      restart_policy: { condition: any, delay: 2s, max_attempts: 3 }

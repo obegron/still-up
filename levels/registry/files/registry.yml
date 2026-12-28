@@ -1,0 +1,12 @@
+# Our registry, which has all images. Everybody reaches it as 127.0.0.1:5000, by way of the line
+services:
+  registry:
+    image: 127.0.0.1:5000/registry:latest
+    volumes: ["data:/var/lib/registry"]
+    deploy: { placement: { constraints: [node.hostname == tinydock-1] } }
+  line:
+    image: 127.0.0.1:5000/line:latest
+    ports: ["5000:5000"]
+    deploy: { placement: { constraints: [node.hostname == tinydock-1] } }
+volumes:
+  data:

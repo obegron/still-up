@@ -20,8 +20,7 @@ level can also be played by itself. Easy ones come first, and each teaches one o
 
 Hard puzzles outside the story, in any order. `start` never picks them by itself. `leak`, `breakin`, `firewall`, `stars` (the puzzle
 cgroups), `faster` (sysctl), `flaky`, `checkout` and `cdn` are done, all
-in one machine. Next: `registry`, `swarm`, `k8s`.
-Those need several machines, and the game must learn to start them.
+in one machine, and `registry` with three machines. Next: `swarm`, `k8s`, with several machines too.
 
 ## Ideas
 
