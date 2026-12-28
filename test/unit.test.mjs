@@ -11,6 +11,7 @@ import { restore } from "../lib/files.mjs";
 import * as breakin from "../levels/breakin/spoilers/goals.mjs";
 import * as stars from "../levels/stars/spoilers/goals.mjs";
 import * as faster from "../levels/faster/spoilers/goals.mjs";
+import * as checkout from "../levels/checkout/spoilers/goals.mjs";
 import * as flaky from "../levels/flaky/spoilers/goals.mjs";
 import * as firewall from "../levels/firewall/spoilers/goals.mjs";
 import * as invoices from "../levels/invoices/spoilers/goals.mjs";
@@ -111,6 +112,16 @@ test("twice as fast: which line is at fault", t => {
   const dir = temp(t), say = text => { fs.writeFileSync(path.join(dir, "lines.txt"), text); return faster.lines(dir).join(); }, all = Object.entries(faster.FAULTS);
   assert.equal(say(all.map(([who, key]) => `${who}: ${key} = 1`).join("\n")), ""); assert.match(say("door net/ipv4/ip_forward\nmoves vm.swappiness"), /^moves: vm\.swappiness is not the one.*begins with boards.*begins with spectators\.$/);
   const conf = fs.readFileSync(new URL("../levels/faster/files/99-fast.conf", import.meta.url), "utf8"); for (const [, key] of all) assert.match(conf, new RegExp(`^${key} = `, "m"));
+});
+
+test("everything is green: the circle and the books", () => {
+  const right = "orders waits for payments\npayments waits for orders\norders waits for a connection\ncustomers 4\n";
+  assert.deepEqual(checkout.circle(right), []); assert.match(checkout.circle().join(), /no file/); assert.match(checkout.circle(right + "db waits for me").join(), /do not understand/);
+  assert.match(checkout.circle(right.replace("4", "3")).join(), /with so few/); assert.match(checkout.circle(right + "gateway waits for orders").join(), /One line does not/);
+  const books = { missing: { chair: 0 }, paid: [[701, "a", 1], [702, "b", 2]], charges: [[701, 1], [702, 2]] };
+  assert.deepEqual(checkout.trouble(books), []); assert.deepEqual(checkout.trouble({ ...books, missing: { chair: 3 } }, 700, { chair: 3 }), []);
+  assert.match(checkout.trouble({ ...books, missing: { chair: 3 } }).join(), /gone.*chair 3/); assert.match(checkout.trouble({ ...books, charges: [[701, 1], [702, 2], [703, 1]] }).join(), /number 703/);
+  assert.match(checkout.trouble({ ...books, charges: [[701, 1], [701, 1], [702, 2]] }).join(), /twice/); assert.match(checkout.trouble({ ...books, charges: [[701, 1]] }).join(), /never charged them: 1/);
 });
 
 test("just run it again: what red.txt may say", t => {
