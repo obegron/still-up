@@ -33,6 +33,7 @@ a level are in `still-up` in your home folder. Edit them with what you like: the
 | `invoices` | The job that never ran | 2 of 5 | 25 min |
 | `midnight` | Everything is green | 3 of 5 | 45 min |
 | `slow` | Slow since Tuesday | 3 of 5 | 35 min |
+| `version` | Which version was it? | 2 of 5 | 20 min |
 | `backup` | The backup says OK | 3 of 5 | 45 min |
 | `pki` | It can't be us, we require certificates | 4 of 5 | 90 min |
 
