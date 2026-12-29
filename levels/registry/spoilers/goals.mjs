@@ -93,17 +93,19 @@ async function bad(vm) {
 }
 async function lost(vm) {
   const image = (await vm.mustExec("docker service inspect -f '{{.Spec.TaskTemplate.ContainerSpec.Image}}' shop_site")).trim(), id = image.split("@")[1], wrong = [], V2 = "http://127.0.0.1:5000/v2";
+  // Just after a move, a machine can still look for the registry at its old place. No answer is not a wrong one: then we ask again
+  const ask = async (what, on) => (await vm.exec(`for i in $(seq 30); do curl -s -m 10 ${what} && exit 0; sleep 1; done; exit 1`, { on })).out, tags = async on => JSON.parse(await ask(`${V2}/site/tags/list`, on) || "{}").tags?.sort().join();
   if (!id) return ["The timetable runs under a name that can mean another program tomorrow, and not under its digest (sha256:...)."];
-  const old = (await vm.exec(`curl -s -m 10 ${V2}/site/tags/list`)).out;
+  const old = await tags();
   await vm.mustExec("docker node update --availability drain tinydock-1");
   try {
     // What still runs on machine 1 for a moment does not count
     await vm.mustExec("for i in $(seq 60); do [ -z \"$(docker ps -q --filter label=com.docker.stack.namespace=registry)\" ] && exit 0; sleep 1; done; exit 1");
     const up = await vm.exec(`for i in $(seq 90); do curl -sf -m 5 -o /dev/null ${V2}/ && exit 0; sleep 2; done; exit 1`, { on: 2 });
     if (up.code) return ["Machine 1 went out of service. Three minutes later, the other two still had no registry."];
-    const got = (await vm.exec(`curl -s -m 10 -o /dev/null -w '%{http_code}' -H 'Accept: application/vnd.docker.distribution.manifest.v2+json, application/vnd.oci.image.manifest.v1+json, application/vnd.oci.image.index.v1+json' ${V2}/site/manifests/${id}`, { on: 2 })).out;
-    if (got !== "200") wrong.push("Machine 1 went out of service. A registry came up on another machine, but it does not have the version that the passengers use now.");
-    else if (JSON.stringify(JSON.parse((await vm.exec(`curl -s -m 10 ${V2}/site/tags/list`, { on: 3 })).out || "{}").tags?.sort()) !== JSON.stringify(JSON.parse(old || "{}").tags?.sort())) wrong.push("Machine 1 went out of service. The registry came up elsewhere, but some of the older versions are missing.");
+    const got = await ask(`-o /dev/null -w '%{http_code}' -H 'Accept: application/vnd.docker.distribution.manifest.v2+json, application/vnd.oci.image.manifest.v1+json, application/vnd.oci.image.index.v1+json' ${V2}/site/manifests/${id}`, 2);
+    if (!got.endsWith("200")) wrong.push("Machine 1 went out of service. A registry came up on another machine, but it does not have the version that the passengers use now.");
+    else if (await tags(3) !== old) wrong.push("Machine 1 went out of service. The registry came up elsewhere, but some of the older versions are missing.");
     const pushed = await vm.exec("docker tag registry:2 127.0.0.1:5000/still-up-test:1 && docker push -q 127.0.0.1:5000/still-up-test:1", { on: 3 }); if (pushed.code) wrong.push("Machine 1 went out of service. The registry came up elsewhere, but it takes no new images.");
   } finally { await vm.mustExec("docker node update --availability active tinydock-1"); }
   const back = await vm.exec(`for i in $(seq 90); do [ "$(docker ps -q --filter label=com.docker.swarm.service.name=shop_site --filter status=running)" ] && curl -sf -m 5 -o /dev/null http://127.0.0.1:8080/ && curl -sf -m 5 -o /dev/null ${V2}/ && exit 0; sleep 2; done; exit 1`);
