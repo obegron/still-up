@@ -8,4 +8,5 @@ export default {
   clock: "2027-02-09 08:50",
   wait: "with a database, a minute or two",
   servers: ["api", "db"], port: 8300, callers: "visitors",
+  watch: [{ name: "An article", ask: "http://127.0.0.1:8300/article/7" }, { name: "The search", ask: "'http://127.0.0.1:8300/search?q=lamp'" }],
 };

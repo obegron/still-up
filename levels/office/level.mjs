@@ -7,4 +7,5 @@ export default {
   images: ["nginx:alpine", "node:24-alpine"],
   clock: "2026-02-19 09:20",
   servers: ["www"], callers: "customers",
+  watch: [{ name: "The website, for a customer", ask: "http://203.0.113.1/", from: "outside" }],
 };

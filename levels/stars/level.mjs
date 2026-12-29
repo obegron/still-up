@@ -8,4 +8,5 @@ export default {
   clock: "2027-01-14 09:10",
   servers: ["web"], port: 8300, callers: "visitors",
   repairedInFiles: true,
+  watch: [{ name: "The website", ask: "http://127.0.0.1:8300/" }],
 };

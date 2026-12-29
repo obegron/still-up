@@ -8,4 +8,5 @@ export default {
   clock: "2026-11-18 14:00",
   servers: ["organiser", "tickets", "edge"], port: 8300, callers: "customers",
   repairedInFiles: true,
+  watch: [{ name: "The tickets", ask: "http://127.0.0.1:8300/tour" }],
 };

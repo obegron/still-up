@@ -7,4 +7,5 @@ export default {
   images: ["node:24-alpine", "postgres:17-alpine"],
   clock: "2038-01-18 19:55",
   servers: ["museum", "db"], port: 8086, callers: "visitors",
+  watch: [{ name: "The board", ask: "http://127.0.0.1:8086/" }],
 };

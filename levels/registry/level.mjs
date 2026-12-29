@@ -9,4 +9,5 @@ export default {
   clock: "2027-04-09 16:00",
   wait: "with three machines and a slow line, five minutes",
   servers: ["registry", "line", "site"], port: 8080, callers: "passengers",
+  watch: [1, 2, 3].map(on => ({ name: `The timetable on machine ${on}`, ask: "http://127.0.0.1:8080/", on })),
 };

@@ -5,9 +5,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { gzipSync } from "node:zlib";
+import { fileURLToPath } from "node:url";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { catalogue } from "../lib/game.mjs";
 import { paragraphs } from "../lib/markup.mjs";
+import { answer } from "../lib/watch.mjs";
 import { view } from "../lib/web.mjs";
 import { restore } from "../lib/files.mjs";
 import * as breakin from "../levels/breakin/spoilers/goals.mjs";
@@ -203,6 +205,12 @@ test("texts for the page: names and commands", () => {
   assert.equal(flat("Give up?"), "Give up?");
 });
 
+test("the visitor of the dashboard", async () => {
+  assert.deepEqual(answer("0 0 200 0.0123"), { which: 0, ok: true, ms: 12, what: "200" }); assert.deepEqual(answer("3 0 502 1.5"), { which: 3, ok: false, ms: 1500, what: "error 502" });
+  assert.equal(answer("1 7 000 0.001").what, "no connection"); assert.equal(answer("1 28 000 10.0").what, "no answer in 10 seconds"); assert.equal(answer("1 1 ").what, "no answer"); assert.equal(answer(""), undefined); assert.equal(answer("sh: x"), undefined);
+  for (const l of await catalogue()) for (const { name, ask, on } of l.watch ?? []) { assert.ok(name && /https?:\/\//.test(ask), l.id); assert.ok(l.machines > 1 ? on >= 1 && on <= l.machines : on === undefined, l.id); }
+});
+
 test("the page is not told what only the spoilers know", async () => {
   const every = await catalogue();
   for (const l of every) {
@@ -222,4 +230,17 @@ test("every level has what the player needs", async () => {
     assert.ok(l.difficulty >= 1 && l.difficulty <= 5);
     for (const goal of l.goals) assert.ok(goal.title && goal.message && goal.goal && goal.check && goal.hints.length >= 3, `${l.id} ${goal.id}`);
   }
+});
+
+test("nothing in the package tells about the computer that it was made on", () => {
+  const root = fileURLToPath(new URL("..", import.meta.url)), found = [];
+  for (const top of ["bin", "lib", "levels", "README.md", "package.json"]) {
+    const files = fs.statSync(path.join(root, top)).isDirectory() ? fs.readdirSync(path.join(root, top), { recursive: true, withFileTypes: true }).filter(f => f.isFile()).map(f => path.join(f.parentPath, f.name)) : [path.join(root, top)];
+    for (const file of files) {
+      const raw = fs.readFileSync(file), text = (file.endsWith(".gz") ? gunzipSync(raw) : raw).toString("latin1");
+      const local = [os.homedir(), os.hostname().length > 5 && os.hostname()].filter(Boolean).find(word => text.includes(word)) ?? text.match(/\/home\/[a-z]\w*|\/Users\/\w+|\/run\/user\/\d+|\/tmp\/claude\S*/)?.[0];
+      if (local) found.push(`${path.relative(root, file)}: ${local}`);
+    }
+  }
+  assert.deepEqual(found, []);
 });

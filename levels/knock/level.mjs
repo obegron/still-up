@@ -8,4 +8,5 @@ export default {
   clock: "2026-10-21 08:15",
   servers: ["office", "edge"], port: 8300, callers: "customers",
   repairedInFiles: true,
+  watch: [{ name: "The website", ask: "http://127.0.0.1:8300/" }],
 };

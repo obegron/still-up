@@ -8,4 +8,5 @@ export default {
   clock: "2026-08-20 10:30",
   wait: "with a database, a minute or two",
   servers: ["web", "db"], port: 8300, callers: "customers",
+  watch: [{ name: "A parcel", ask: "http://127.0.0.1:8300/parcel/np-000123" }, { name: "The list of a van", ask: "http://127.0.0.1:8300/van/7" }],
 };

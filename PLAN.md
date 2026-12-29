@@ -32,14 +32,16 @@ machine. The page is only for this computer, has a secret key in its address, an
 
 ## Ideas
 
-- **A dashboard.** Players choose: get a finished one, or build the monitoring, alerts and repairs as a way of its own. The
-  finished one is a small page of the game: requests, errors, response time, what answers. It shows the symptom, never the cause.
-  Later: a dashboard that is green while customers are not served.
+- **More of the dashboard.** The finished one is there: a visitor who asks every few seconds (`lib/watch.mjs`), and shows the symptom and
+  never the cause. Later: build the monitoring, alerts and repairs as a way of its own, and a level whose dashboard is green while
+  customers are not served.
 - A local model as a colleague, or as an attacker (only if asked for). Every level must work without one.
 - `docker compose` in the machine. tinydock has it now.
 
 ## Rules for a level
 
+- `watch` in level.mjs says what the visitor of the dashboard asks for. Only what changes nothing: no logs that the player reads, no
+  caches, no counted requests. Otherwise the level has none. Test it with `STILL_UP_WATCH=1 npm run test:vm LEVEL`.
 - Checks look at what customers get, not at how it was repaired. Any good repair passes.
 - No verdict depends on how fast the computer is. Where something is slow, count the work that it makes, and not the seconds.
 - "Not yet" says what is wrong for whom, and never why.

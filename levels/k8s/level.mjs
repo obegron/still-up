@@ -9,4 +9,5 @@ export default {
   clock: "2027-06-11 16:40",
   wait: "Kubernetes takes its time, two or three minutes",
   servers: ["site", "board", "redis"], port: 30080, callers: "visitors",
+  watch: [1, 2].map(on => ({ name: `The cinema, by way of machine ${on}`, ask: "http://127.0.0.1:30080/", on })),
 };

@@ -8,4 +8,5 @@ export default {
   clock: "2026-06-28 21:30",
   servers: ["edge"], callers: "customers",
   repairedInFiles: true,
+  watch: [{ name: "The website", ask: "--cacert /ca/ca.crt --resolve www.nordlys.test:443:203.0.113.10 https://www.nordlys.test/", from: "customers" }],
 };

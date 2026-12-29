@@ -7,4 +7,5 @@ export default {
   images: ["node:24-alpine", "nginx:alpine"],
   clock: "2026-09-03 08:20",
   servers: ["oslo", "bergen"], port: 8301,
+  watch: [{ name: "The scale in Oslo", ask: "http://127.0.0.1:8301/?kilos=5" }, { name: "The scale in Bergen", ask: "http://127.0.0.1:8302/?kilos=5" }],
 };

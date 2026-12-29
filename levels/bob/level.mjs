@@ -7,4 +7,5 @@ export default {
   images: ["node:24-alpine", "nginx:alpine"],
   clock: "2026-05-06 09:10",
   servers: ["web", "prices"], port: 8300,
+  watch: [{ name: "The website", ask: "http://127.0.0.1:8300/" }],
 };

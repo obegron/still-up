@@ -7,4 +7,5 @@ export default {
   images: ["node:24-alpine", "redis:7-alpine"],
   clock: "2027-09-06 08:50",
   servers: ["office", "jit", "translator", "redis"], port: 8020, callers: "customers",
+  watch: [{ name: "The menu of the café", ask: "http://127.0.0.1:8020/text/17" }],
 };

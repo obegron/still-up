@@ -9,4 +9,5 @@ export default {
   clock: "2027-05-14 07:40",
   wait: "with two machines, a minute or two",
   servers: ["page", "bookings", "seats", "timetable", "directory"], port: 8080, callers: "passengers",
+  watch: [["Nes", 1], ["Hamre", 2]].flatMap(([shore, on]) => [{ name: `The page in ${shore}`, ask: "http://127.0.0.1:8080/", on }, { name: `The timetable in ${shore}`, ask: "http://127.0.0.1:8080/timetable", on }]),
 };

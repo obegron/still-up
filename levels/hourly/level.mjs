@@ -7,4 +7,5 @@ export default {
   images: ["nginx:alpine", "node:24-alpine"],
   clock: "2026-05-19 10:15",
   servers: ["labels"], port: 8300,
+  watch: [{ name: "The printer of labels", ask: "http://127.0.0.1:8300/" }],
 };
