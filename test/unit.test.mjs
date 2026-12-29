@@ -13,6 +13,7 @@ import * as stars from "../levels/stars/spoilers/goals.mjs";
 import * as faster from "../levels/faster/spoilers/goals.mjs";
 import * as registry from "../levels/registry/spoilers/goals.mjs";
 import * as swarm from "../levels/swarm/spoilers/goals.mjs";
+import * as museum from "../levels/museum/spoilers/goals.mjs";
 import * as cdn from "../levels/cdn/spoilers/goals.mjs";
 import { BAD, GOOD, visits } from "../levels/cdn/spoilers/world.mjs";
 import * as checkout from "../levels/checkout/spoilers/goals.mjs";
@@ -129,6 +130,11 @@ test("it depends on the shore: what found.txt may say", () => {
   assert.match(swarm.found().join(), /no file/); assert.match(swarm.found("a\nb").join(), /one line/); assert.match(swarm.found("the seats are wrong").join(), /do not understand/);
   assert.match(swarm.found("bookings asks boats at an address of the network ingress").join(), /no service boats/); assert.match(swarm.found("page asks bookings at an address of the network ingress").join(), /another reason/);
   assert.match(swarm.found("bookings asks seats at an address of the network docker_gwbridge").join(), /not one of the network docker_gwbridge/);
+});
+
+test("perfectly good computers: what when.txt may say", () => {
+  assert.deepEqual(museum.found("2038-01-19 03:14:07\n1901-12-13T20:45:52\n"), []); assert.match(museum.found().join(), /no file/); assert.match(museum.found("2038-01-19 03:14:07").join(), /We found 1/);
+  assert.match(museum.found("2038-01-19 03:14:07\n2038-01-19 03:14:08").join(), /did not believe that it is 2038/); assert.match(museum.found("2038-01-19 03:14:08\n1901-12-13 20:45:52").join(), /not the last second/);
 });
 
 test("my sister sees something else: pages, rules and letters", () => {

@@ -30,9 +30,8 @@ in one machine, `registry` has three machines, `swarm` two, and `k8s` two with K
 - **The mission beside the terminal**, in a browser or a window of its own, like `--web` and `--app` of tinydock: the messages,
   the current task, hints and check at the side. The plain terminal stays, because it feels like a real machine. There too, reading
   the task again should be easier.
-- **Two funny side jobs**, each in one machine: *Terry Two-Bits* and his Museum of Perfectly Good Computers (3 of 5, needs a
-  clock past 2038, which tinydock has now), and *Mr. Jit*, who runs a translation bureau and does nothing before it is needed (4 of 5). What is
-  behind them is in `ideas/`, which is full of spoilers.
+- **A funny side job**: *Mr. Jit*, who runs a translation bureau and does nothing before it is needed (4 of 5). What is behind it
+  is in `ideas/`, which is full of spoilers. *Terry Two-Bits* and his museum are done: `museum`.
 - A local model as a colleague, or as an attacker (only if asked for). Every level must work without one.
 - `docker compose` in the machine. tinydock has it now.
 

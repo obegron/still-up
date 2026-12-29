@@ -43,6 +43,7 @@ Side jobs are hard, belong to no story, and can be played in any order:
 
 | Side job | | Difficulty | Time |
 |---|---|---|---|
+| `museum` | Perfectly Good Computers | 3 of 5 | 90 min |
 | `cdn` | My sister sees something else | 4 of 5 | 3 hours |
 | `swarm` | It depends on the shore | 4 of 5 | 2 to 3 hours, two machines |
 | `leak` | It always dies in the afternoon | 4 of 5 | 2 hours |
