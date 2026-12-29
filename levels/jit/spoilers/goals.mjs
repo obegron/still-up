@@ -14,11 +14,14 @@ export function make(dir) {
   fs.writeFileSync(path.join(dir, "texts.json"), JSON.stringify(Object.fromEntries(Array.from({ length: 4000 }, (_, i) => [i + 1, original(i + 1)]))));
 }
 
+// A connection that has rested can be closed by the office in the moment in which it is used again. Then a customer asks again, as a browser does.
 // What customers do. It runs inside of the machine, next to the office, and gives one line of JSON
 const TOOLS = `const sleep = ms => new Promise(done => setTimeout(done, ms)), LANG = ["nb", "de", "fr"], http = await import("node:http"), agent = new http.Agent({ keepAlive: true, maxSockets: 60 });
-const ask = (n, to, body) => new Promise(done => { const r = http.request({ host: "office", port: 8020, path: "/text/" + n + (to ? "?to=" + to : ""), method: body ? "PUT" : "GET", agent, timeout: 30000, headers: { "user-agent": "Mozilla/5.0 (a customer of the translation bureau, who reads this text)" } }, a => { let t = ""; a.setEncoding("utf8").on("data", d => t += d).on("end", () => done(a.statusCode === 200 ? t.trim() : undefined)).on("error", () => done()); }); r.on("timeout", () => r.destroy()).on("error", () => done()).end(body); });
+const ask = (n, to, body) => new Promise(done => { const r = http.request({ host: "office", port: 8020, path: "/text/" + n + (to ? "?to=" + to : ""), method: body ? "PUT" : "GET", agent, timeout: 30000, headers: { "user-agent": "Mozilla/5.0 (a customer of the translation bureau, who reads this text)" } }, a => { let t = ""; a.setEncoding("utf8").on("data", d => t += d).on("end", () => done(a.statusCode === 200 ? t.trim() : undefined)).on("error", () => done()); }); r.on("timeout", () => r.destroy()).on("error", error => done(r.reusedSocket && error.code === "ECONNRESET" ? ask(n, to, body) : undefined)).end(body); });
 const all = async (jobs, most, work) => { const list = [...jobs], got = []; await Promise.all(Array.from({ length: most }, async () => { while (list.length) { const job = list.shift(); got.push([job, await work(job)]); } })); return got; };
 const counts = async () => (await fetch("http://translator:8000/count")).json(), count = async () => { const c = await counts(); return c.improvised + c.careful; };
+// Until Mr. Jit has nothing more to learn: a correction while he learns is the matter of the last task
+const rest = async () => { let quiet = 0; for (let i = 0; i < 240 && quiet < 6; i++) { const before = (await counts()).careful; await sleep(500); quiet = (await counts()).careful === before ? quiet + 1 : 0; } };
 const pairs = ns => ns.flatMap(n => LANG.map(to => [n, to])), from = (a, k) => Array.from({ length: k }, (_, i) => a + i), some = k => 2700 + Math.floor(Math.random() * 24) * 50 + Math.floor(Math.random() * (50 - k));
 const read = (jobs, most = 20) => all(jobs, most, ([n, to]) => ask(n, to)), robot = () => read(from(100, 1300).map(n => [n, "de"]), 40);
 const text = (n, kroner) => "New soup and fresh bread, every day from the harbour. Number " + n + ": " + kroner + " kroner.", costs = (answer, kroner) => answer?.includes(": " + kroner + " ");
@@ -31,7 +34,7 @@ export const ready = async vm => (await open(vm)).code === 0;
 export const POPULAR = [3, 8, 17, 21, 34, 42, 55, 61, 77, 89];
 // Until this morning: some texts became popular and were learned. In the night, a robot has read everything. Then a price was corrected
 export async function after(vm) {
-  const got = await inside(vm, `for (const n of [${POPULAR}]) { for (let i = 0; i < 7; i++) await read(pairs([n])); await sleep(600); }
+  const got = await inside(vm, `for (const n of [${POPULAR}]) { for (let i = 0; i < 6; i++) await read(pairs([n])); for (let i = 0; i < 60; i++) { await sleep(400); const before = await count(); await read(pairs([n])); if (await count() === before) break; } }
     const a = await count(); await read(pairs([${POPULAR}])); const known = await count() === a; await robot(); await ask(17, "", (await ask(17)).replace(/: \\d+ kroner/, ": 195 kroner")); console.log(JSON.stringify({ known, nb: await ask(17, "nb") }))`);
   const full = (await vm.exec("docker exec redis redis-cli RPUSH still-up-test 1; docker exec redis redis-cli DEL still-up-test >/dev/null")).out;
   if (!got.known || !costs(got.nb, price(17)) || !/OOM/.test(full)) throw new Error(`The night did not go as it should: ${JSON.stringify(got)} ${full}`);
@@ -49,7 +52,7 @@ async function fresh(vm) {
     for (const n of known) {
       // He must know it by heart before it is corrected: with an empty head, he cannot be wrong. Whoever keeps nothing is right, too
       for (let i = 0; i < 9; i++) { const before = await count(); await read(pairs([n])); if (await count() === before) break; await sleep(300); }
-      await sleep(1000); const kroner = await correct(n); for (const [[, to], answer] of await read(pairs([n, n]))) if (!costs(answer, kroner)) bad.push([n, to, kroner, answer?.slice(-50) ?? "nothing"]); }
+      await rest(); const kroner = await correct(n); for (const [[, to], answer] of await read(pairs([n, n]))) if (!costs(answer, kroner)) bad.push([n, to, kroner, answer?.slice(-50) ?? "nothing"]); }
     console.log(JSON.stringify(bad))`);
   return bad.slice(0, 2).map(([n, to, kroner, answer]) => `We corrected number ${n}: it costs ${kroner} kroner now. Then we asked for it in ${to}. The office said: "...${answer}"`);
 }
