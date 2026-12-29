@@ -1,10 +1,10 @@
 // SPOILERS for the level hello, which is played here through the page, without a browser: over its WebSockets
 import { spawn } from "node:child_process";
-import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import WebSocket from "ws";
 import { failed } from "./player.mjs";
 
-const WebSocket = createRequire(import.meta.resolve("tinydock"))("ws"), bin = fileURLToPath(new URL("../bin/still-up.mjs", import.meta.url)), sleep = ms => new Promise(done => setTimeout(done, ms));
+const bin = fileURLToPath(new URL("../bin/still-up.mjs", import.meta.url)), sleep = ms => new Promise(done => setTimeout(done, ms));
 export async function page(p) {
   const ok = (what, good, more = "") => good ? console.log(`ok   page: ${what}`) : failed(`page: ${what} ${JSON.stringify(more)?.slice(0, 900)}`);
   const child = spawn(process.execPath, [bin, "--web"], { env: { ...p.env, HOME: p.home, USERPROFILE: p.home } }); let out = ""; child.stdout.on("data", d => out += d); child.stderr.on("data", d => out += d);
