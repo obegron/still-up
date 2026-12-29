@@ -15,6 +15,8 @@
     "type": "git",
     "url": "git+https://github.com/obegron/still-up.git"
   },
+  "homepage": "https://github.com/obegron/still-up#readme",
+  "bugs": "https://github.com/obegron/still-up/issues",
   "type": "module",
   "bin": {
     "still-up": "bin/still-up.mjs"
@@ -29,7 +31,8 @@
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "test:vm": "node test/play.mjs"
+    "test:vm": "node test/play.mjs",
+    "prepublishOnly": "npm test"
   },
   "dependencies": {
     "@xterm/addon-fit": "^0.11.0",
