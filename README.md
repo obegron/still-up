@@ -16,6 +16,10 @@ npx still-up reset        # everything back to the beginning
 npx still-up stop
 ```
 
+If you like your task beside the terminal, `npx still-up --app` opens the game in a window of its own, and `npx still-up --web` in
+your browser. Both show the same game, and you can change between them and the plain terminal at any time. In the machine, `task`
+shows your task again.
+
 You need Node.js 22.15 or newer, about 2 GB of free memory (4 to 6 GB for a level with several machines), and the internet at the start of a level. Nothing can go wrong on your computer: it all runs
 in a virtual machine by [tinydock](https://github.com/obegron/tinydock), without root and without Docker installed. Your files for
 a level are in `still-up` in your home folder. Edit them with what you like: the machine sees the same files.

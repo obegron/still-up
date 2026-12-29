@@ -25,7 +25,7 @@ export function player(name) {
   }
   // Writes a file again with some of its text replaced
   const edit = (f, ...pairs) => { let text = read(f); for (const [from, to] of pairs) { if (!text.includes(from)) throw new Error(`${f} has no ${from}`); text = text.replaceAll(from, to); } write(f, text); };
-  return { edit, dir, game, sh, read, write, expect, file };
+  return { edit, dir, home, env, game, sh, read, write, expect, file };
 }
 // Runs players, four at the same time, and stops the machine of each at the end. More at once only slow each other down
 export async function play(players, atOnce = Number(process.env.STILL_UP_AT_ONCE) || 4) {

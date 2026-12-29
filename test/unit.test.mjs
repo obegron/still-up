@@ -6,7 +6,9 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { gzipSync } from "node:zlib";
-import { catalogue } from "../lib/cli.mjs";
+import { catalogue } from "../lib/game.mjs";
+import { paragraphs } from "../lib/markup.mjs";
+import { view } from "../lib/web.mjs";
 import { restore } from "../lib/files.mjs";
 import * as breakin from "../levels/breakin/spoilers/goals.mjs";
 import * as stars from "../levels/stars/spoilers/goals.mjs";
@@ -190,6 +192,25 @@ test("somebody is knocking: what the two logs tell", t => {
   assert.ok(office.includes(`${guessed.slice(0, 19).replace("T", " ")} login jonas ok`)); assert.equal(JSON.parse(fs.readFileSync(path.join(dir, "office/sessions.json")))[knock.STOLEN].since, guessed.slice(0, 19).replace("T", " "));
   const say = text => { fs.writeFileSync(path.join(dir, "intruder.txt"), text); return knock.intruder(dir).join(); };
   assert.equal(say("Jonas:\n203.0.113.66, 203.0.113.140"), ""); assert.match(say("jonas 203.0.113.66"), /again later/); assert.match(say("maja jonas 203.0.113.66 203.0.113.140"), /not the only one/);
+});
+
+test("texts for the page: names and commands", () => {
+  const flat = text => paragraphs(text).map(({ block, parts }) => block ? `[${parts[0].code}]` : parts.map(p => p.who ? `<${p.who}>` : p.code ? `[${p.code}]` : p.text).join("")).join("|");
+  assert.equal(flat("MR. JIT: Not now!\n\nJONAS, who built it: It runs."), "<MR. JIT>Not now!|<JONAS>, who built it: It runs.");
+  assert.equal(flat("Open it with  npx still-up shell.  The museum is at  curl http://x , the gate at  /gate , and so on."), "Open it with [npx still-up shell]. The museum is at [curl http://x], the gate at [/gate], and so on.");
+  assert.equal(flat("docker ps -a  also shows those that have stopped. docker logs www  shows the last words."), "[docker ps -a] also shows those that have stopped. [docker logs www] shows the last words.");
+  assert.equal(flat("Write two lines:\n  1994-06-01 10:00:00\nThen look with  ls -a ."), "Write two lines:|[1994-06-01 10:00:00]|Then look with [ls -a].");
+  assert.equal(flat("Give up?"), "Give up?");
+});
+
+test("the page is not told what only the spoilers know", async () => {
+  const every = await catalogue();
+  for (const l of every) {
+    const text = JSON.stringify(view(every, { playing: l.id, levels: { [l.id]: { dir: "/x", done: [], hints: {}, started: true } } }, true));
+    for (const goal of l.goals) for (const hint of goal.hints) assert.ok(!text.includes(JSON.stringify(paragraphs(hint))), l.id);
+    for (const goal of l.goals.slice(1)) assert.ok(!text.includes(JSON.stringify(paragraphs(goal.goal))), l.id);
+    assert.ok(!text.includes(JSON.stringify(paragraphs(l.end))), l.id);
+  }
 });
 
 test("every level has what the player needs", async () => {

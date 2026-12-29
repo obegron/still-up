@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Still Up</title>
+<link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/xterm.css"><link rel="stylesheet" href="/style.css">
+</head>
+<body data-view="mission">
+<header>
+  <strong class="name"><img src="/icon.svg" alt="" width="22" height="22"> Still Up</strong>
+  <nav aria-label="Views">
+    <button data-show="mission">Task</button><button data-show="levels">Levels</button><button data-show="machine" class="narrow">Machine</button>
+  </nav>
+  <span id="place"></span>
+  <span class="right"><a id="website" target="_blank" rel="noopener noreferrer" hidden><span class="wide">Open the website</span><span class="narrow">Website</span></a><button id="more" aria-haspopup="true" aria-expanded="false" hidden aria-label="More about the machine"><span class="wide">Machine </span>▾</button></span>
+  <div id="menu" hidden><button id="reset">Back to the beginning</button><button id="stop">Stop the machine</button></div>
+</header>
+<main>
+  <section id="mission" aria-label="Your task"><div id="story" tabindex="0"></div><div id="actions"></div></section>
+  <section id="levels" aria-label="Levels" tabindex="0"></section>
+  <div id="divider" role="separator" aria-orientation="vertical" aria-label="Width of the task" tabindex="0"></div>
+  <section id="machine" aria-label="The machine"><div id="tabs" role="tablist"></div><div id="terminals"></div><div id="off"></div></section>
+</main>
+<dialog id="ask"><form method="dialog"><p></p><menu><button value="no">Cancel</button><button value="yes" class="main">Yes</button></menu></form></dialog>
+<div id="lost" role="alert" hidden>The game does not answer. Is it still open in your terminal? Start it again with <code>npx still-up --web</code>.</div>
+<noscript>The game needs JavaScript.</noscript>
+<script src="/xterm.js"></script><script src="/fit.js"></script><script src="/app.js"></script>
+</body>
+</html>

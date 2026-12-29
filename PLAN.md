@@ -23,14 +23,18 @@ cgroups), `faster` (sysctl), `flaky`, `checkout` and `cdn` are done, all
 in one machine, `registry` has three machines, `swarm` two, and `k8s` two with Kubernetes. `museum` and `jit` are the funny ones,
 each with a person of its own: Terry Two-Bits and Mr. Jit.
 
+## Two ways to play
+
+`lib/game.mjs` is the game and prints nothing. `lib/cli.mjs` shows it in a terminal, and `lib/web.mjs` with `lib/page/` on a page, with
+the task beside a terminal (`--web`, `--app`). Both can be open together: the state is in a file, and one of them at a time changes the
+machine. The page is only for this computer, has a secret key in its address, and is never told a hint or a task before its time.
+`lib/terminal.mjs` gives the page a real terminal by way of `tinydock exec`, until tinydock has `openTerminal()`.
+
 ## Ideas
 
 - **A dashboard.** Players choose: get a finished one, or build the monitoring, alerts and repairs as a way of its own. The
   finished one is a small page of the game: requests, errors, response time, what answers. It shows the symptom, never the cause.
   Later: a dashboard that is green while customers are not served.
-- **The mission beside the terminal**, in a browser or a window of its own, like `--web` and `--app` of tinydock: the messages,
-  the current task, hints and check at the side. The plain terminal stays, because it feels like a real machine. There too, reading
-  the task again should be easier.
 - A local model as a colleague, or as an attacker (only if asked for). Every level must work without one.
 - `docker compose` in the machine. tinydock has it now.
 
