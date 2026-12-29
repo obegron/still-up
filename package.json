@@ -17,6 +17,7 @@
   },
   "homepage": "https://github.com/obegron/still-up#readme",
   "bugs": "https://github.com/obegron/still-up/issues",
+  "license": "MIT",
   "type": "module",
   "bin": {
     "still-up": "bin/still-up.mjs"
