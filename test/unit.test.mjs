@@ -13,6 +13,7 @@ import * as stars from "../levels/stars/spoilers/goals.mjs";
 import * as faster from "../levels/faster/spoilers/goals.mjs";
 import * as registry from "../levels/registry/spoilers/goals.mjs";
 import * as swarm from "../levels/swarm/spoilers/goals.mjs";
+import * as jit from "../levels/jit/spoilers/goals.mjs";
 import * as museum from "../levels/museum/spoilers/goals.mjs";
 import * as cdn from "../levels/cdn/spoilers/goals.mjs";
 import { BAD, GOOD, visits } from "../levels/cdn/spoilers/world.mjs";
@@ -130,6 +131,13 @@ test("it depends on the shore: what found.txt may say", () => {
   assert.match(swarm.found().join(), /no file/); assert.match(swarm.found("a\nb").join(), /one line/); assert.match(swarm.found("the seats are wrong").join(), /do not understand/);
   assert.match(swarm.found("bookings asks boats at an address of the network ingress").join(), /no service boats/); assert.match(swarm.found("page asks bookings at an address of the network ingress").join(), /another reason/);
   assert.match(swarm.found("bookings asks seats at an address of the network docker_gwbridge").join(), /not one of the network docker_gwbridge/);
+});
+
+test("just in time: the texts of the bureau", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "still-up-test-")); jit.make(dir);
+  const texts = JSON.parse(fs.readFileSync(path.join(dir, "texts.json"), "utf8")); fs.rmSync(dir, { recursive: true });
+  assert.equal(Object.keys(texts).length, 4000); assert.equal(new Set(Object.values(texts)).size, 4000);   // no two are the same, or a hash would mix them up
+  assert.match(texts[17], /Number 17: 149 kroner\.$/);
 });
 
 test("perfectly good computers: what when.txt may say", () => {
