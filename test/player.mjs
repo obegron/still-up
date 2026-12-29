@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const bin = fileURLToPath(new URL("../bin/still-up.mjs", import.meta.url)), tinydock = fileURLToPath(new URL("../bin/tinydock.mjs", import.meta.resolve("tinydock")));
 export const base = fs.mkdtempSync(path.join(os.tmpdir(), "still-up-play-"));
 let bad = 0;
-const LIMIT = process.env.TINYDOCK_JIT === "0" ? 1800 : 600;   // seconds. Without its JIT, tinydock is several times slower, and the verdicts must be the same
+const LIMIT = process.env.TINYDOCK_JIT === "0" ? 2700 : 900;   // seconds. Without its JIT, tinydock is several times slower, and the verdicts must be the same
 export const failed = why => { bad++; console.log(`FAIL ${why}`); };
 export function player(name) {
   const home = path.join(base, name), dir = path.join(home, "files"), vm = `still-up-test-${name}-${process.pid}`, env = { ...process.env, STILL_UP_HOME: home, STILL_UP_VM: vm };
@@ -37,7 +37,7 @@ export async function play(players, atOnce = Number(process.env.STILL_UP_AT_ONCE
     console.log(`     ${name} is done after ${((Date.now() - from) / 1000).toFixed(0)} s`);
   };
   // A level with several machines counts as two players
-  const cost = name => /^(registry|swarm)/.test(name) ? Math.min(2, atOnce) : 1; let free = atOnce;
+  const cost = name => /^(registry|swarm|k8s)/.test(name) ? Math.min(2, atOnce) : 1; let free = atOnce;
   await new Promise(done => {
     const go = () => {
       if (!waiting.length && free === atOnce) return done();

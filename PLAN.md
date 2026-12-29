@@ -20,7 +20,7 @@ level can also be played by itself. Easy ones come first, and each teaches one o
 
 Hard puzzles outside the story, in any order. `start` never picks them by itself. `leak`, `breakin`, `firewall`, `stars` (the puzzle
 cgroups), `faster` (sysctl), `flaky`, `checkout` and `cdn` are done, all
-in one machine, `registry` has three machines, and `swarm` two. Next: `k8s`, with several machines too.
+in one machine, `registry` has three machines, `swarm` two, and `k8s` two with Kubernetes.
 
 ## Ideas
 
@@ -30,8 +30,8 @@ in one machine, `registry` has three machines, and `swarm` two. Next: `k8s`, wit
 - **The mission beside the terminal**, in a browser or a window of its own, like `--web` and `--app` of tinydock: the messages,
   the current task, hints and check at the side. The plain terminal stays, because it feels like a real machine. There too, reading
   the task again should be easier.
-- **Two funny side jobs**, each in one machine: *Terry Two-Bits* and his Museum of Perfectly Good Computers (3 of 5, waits for the
-  tinydock after 0.39.0), and *Mr. Jit*, who runs a translation bureau and does nothing before it is needed (4 of 5). What is
+- **Two funny side jobs**, each in one machine: *Terry Two-Bits* and his Museum of Perfectly Good Computers (3 of 5, needs a
+  clock past 2038, which tinydock has now), and *Mr. Jit*, who runs a translation bureau and does nothing before it is needed (4 of 5). What is
   behind them is in `ideas/`, which is full of spoilers.
 - A local model as a colleague, or as an attacker (only if asked for). Every level must work without one.
 - `docker compose` in the machine. tinydock has it now.

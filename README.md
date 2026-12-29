@@ -49,6 +49,7 @@ Side jobs are hard, belong to no story, and can be played in any order:
 | `stars` | Counting stars | 4 of 5 | 2 hours |
 | `faster` | Twice as fast | 5 of 5 | 2 to 3 hours |
 | `checkout` | A blog wrote about us | 5 of 5 | 4 hours |
+| `k8s` | Green everywhere | 5 of 5 | 4 hours, two machines |
 | `registry` | Release day | 5 of 5 | 4 hours, three machines |
 | `flaky` | Just run it again | 5 of 5 | 3 hours |
 | `firewall` | The wall with holes | 5 of 5 | 2 to 3 hours |
