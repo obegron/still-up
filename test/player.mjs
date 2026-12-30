@@ -42,7 +42,7 @@ export async function play(players, atOnce = Number(process.env.STILL_UP_AT_ONCE
     console.log(`     ${name} is done after ${((Date.now() - from) / 1000).toFixed(0)} s`);
   };
   // A level with several machines counts as two players
-  const cost = name => /^(registry|swarm|k8s)/.test(name) ? Math.min(2, atOnce) : 1; let free = atOnce;
+  const cost = name => /^(registry|swarm|k8s|six)/.test(name) ? Math.min(2, atOnce) : 1; let free = atOnce;
   await new Promise(done => {
     const go = () => {
       if (!waiting.length && free === atOnce) return done();

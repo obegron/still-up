@@ -2,14 +2,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { dice } from "../../../lib/dice.mjs";
 
-export function dice(seed) {   // mulberry32
-  let a = seed >>> 0;
-  const next = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  const upTo = n => Math.floor(next() * n), pick = list => list[upTo(list.length)];
-  const some = (list, n) => { const from = [...list]; return Array.from({ length: n }, () => from.splice(upTo(from.length), 1)[0]); };
-  return { next, upTo, between: (from, to) => from + upTo(to - from + 1), pick, some };
-}
 const NAMES = "Ida Olav Tora Emil Runa Selma Ole Vera Astrid Jon Mari Per Liv Nils Siri Odd Berit Kai Unni Leif".split(" "), WHAT = ["with lemon", "with blueberries", "with brown cheese", "with everything"];
 export const UNREADABLE = ["two", "a dozen", "", null, -3, 2.5, "many!", "4 or 5"];
 const order = (roll, number, many = roll.between(1, 6)) => ({ number, name: roll.pick(NAMES), what: roll.pick(WHAT), many });

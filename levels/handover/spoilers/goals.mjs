@@ -1,7 +1,8 @@
 // SPOILERS. The story, the hints and the checks of level handover. Play it first.
 import fs from "node:fs";
 import path from "node:path";
-import { UNREADABLE, dice, lastNight, tonight } from "./world.mjs";
+import { dice } from "../../../lib/dice.mjs";
+import { UNREADABLE, lastNight, tonight } from "./world.mjs";
 export { make } from "./world.mjs";
 
 const sleep = ms => new Promise(done => setTimeout(done, ms)), redis = "docker exec -i queue redis-cli";

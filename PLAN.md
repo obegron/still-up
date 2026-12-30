@@ -34,9 +34,10 @@ machine. The page is only for this computer, has a secret key in its address, an
 A third group, meant for agents, and open to people: small levels, two machines at most, no Kubernetes. They are less about knowing
 commands and more about judgment: doubt what you are told, do no harm, know when it is really repaired. The cast are agents.
 Names, places and faults change with each start, so that old answers help less. At the end there is a result to show: time, checks,
-hints, and customers who noticed. `handover` is done. Next: one about IPv6 (`tinydock cluster --ipv6-peers`), "Don't wake anybody", and "A quiet night".
+hints, and customers who noticed. `handover` and `six` (IPv6) are done. Next: "Don't wake anybody", and "A quiet night".
 
 The number of the night (`seed`) goes to `make`, `after` and `check`. `STILL_UP_SEED=5` plays a certain one.
+`ipv6` in level.mjs has the ports that several machines open for each other over IPv6. Without it they have only IPv4.
 
 ## Ideas
 

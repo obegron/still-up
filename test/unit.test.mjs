@@ -2,10 +2,11 @@
 import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { catalogue, result } from "../lib/game.mjs";
 import { paragraphs } from "../lib/markup.mjs";
@@ -18,6 +19,9 @@ import * as faster from "../levels/faster/spoilers/goals.mjs";
 import * as registry from "../levels/registry/spoilers/goals.mjs";
 import * as handover from "../levels/handover/spoilers/goals.mjs";
 import * as handoverWorld from "../levels/handover/spoilers/world.mjs";
+import * as six from "../levels/six/spoilers/goals.mjs";
+import * as sixWorld from "../levels/six/spoilers/world.mjs";
+import { dice } from "../lib/dice.mjs";
 import * as swarm from "../levels/swarm/spoilers/goals.mjs";
 import * as jit from "../levels/jit/spoilers/goals.mjs";
 import * as museum from "../levels/museum/spoilers/goals.mjs";
@@ -266,6 +270,17 @@ test("handover: what became of the orders", () => {
   assert.equal(judge([o(1), o(2, "two")], { made: [o(1)], aside: [o(2, "two")] }), ""); assert.equal(judge([o(2, "two")], { made: [o(2, 2)] }), "");
   assert.match(judge([o(1)], {}), /is gone/); assert.match(judge([o(1)], { made: [o(1), o(1)] }), /more than once/); assert.match(judge([o(1)], { orders: [o(1)] }), /still waits/);
   assert.match(judge([o(1)], { aside: [o(1)] }), /everybody can read it/); assert.match(judge([o(2, "two")], { made: [o(2, "two")] }), /how many pancakes/); assert.deepEqual(handover.judge([], undefined), ["The queue does not answer."]);
+});
+
+test("six: all spellings are the same address, and only the right doorman is right", async t => {
+  const same = (a, b) => { const list = new net.BlockList(); list.addAddress(a, "ipv6"); return list.check(b, "ipv6"); }, folder = new URL("../levels/six/", import.meta.url);
+  for (let seed = 1; seed <= 60; seed++) {
+    const roll = dice(seed), address = sixWorld.BOOK | sixWorld.anywhere(roll, 96), [a, b] = [sixWorld.spell(address, roll), sixWorld.spell(address, roll)]; assert.ok(net.isIPv6(a) && net.isIPv6(b) && same(a, b), `${a} ${b}`);
+    assert.equal(new Set(sixWorld.night(seed).map(n => n.fault)).size, 2);
+    const dir = path.join(temp(t), "files"); six.make(dir, seed); const cases = six.customers(seed, dice(seed + 1000));
+    const judge = async file => { const to = path.join(dir, `test-${file.split("/")[0]}.mjs`); fs.copyFileSync(new URL(file, folder), to); const { may } = await import(pathToFileURL(to).href); return cases.filter(c => c.senders.map(may).filter(Boolean).length !== c.may).length; };
+    assert.equal(await judge("spoilers/good/doorman.mjs"), 0, `night ${seed}`); assert.ok(await judge("files/doorman.mjs") >= 4, `night ${seed}`);
+  }
 });
 
 test("the result tells how it went, and not who it was", () => {
