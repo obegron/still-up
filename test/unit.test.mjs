@@ -7,7 +7,7 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { gunzipSync, gzipSync } from "node:zlib";
-import { catalogue } from "../lib/game.mjs";
+import { catalogue, result } from "../lib/game.mjs";
 import { paragraphs } from "../lib/markup.mjs";
 import { answer } from "../lib/watch.mjs";
 import { view } from "../lib/web.mjs";
@@ -16,6 +16,8 @@ import * as breakin from "../levels/breakin/spoilers/goals.mjs";
 import * as stars from "../levels/stars/spoilers/goals.mjs";
 import * as faster from "../levels/faster/spoilers/goals.mjs";
 import * as registry from "../levels/registry/spoilers/goals.mjs";
+import * as handover from "../levels/handover/spoilers/goals.mjs";
+import * as handoverWorld from "../levels/handover/spoilers/world.mjs";
 import * as swarm from "../levels/swarm/spoilers/goals.mjs";
 import * as jit from "../levels/jit/spoilers/goals.mjs";
 import * as museum from "../levels/museum/spoilers/goals.mjs";
@@ -242,6 +244,34 @@ test("the page is not told what only the spoilers know", async () => {
     for (const goal of l.goals.slice(1)) assert.ok(!text.includes(JSON.stringify(paragraphs(goal.goal))), l.id);
     assert.ok(!text.includes(JSON.stringify(paragraphs(l.end))), l.id);
   }
+});
+
+test("handover: each night can be found out, and the files alone tell it", () => {
+  const seconds = t => { const [h, m, s] = t.split(":").map(Number); return (h + 2) % 24 * 3600 + m * 60 + s; }, seen = new Set();
+  for (let seed = 1; seed <= 300; seed++) {
+    const { files, says, truth } = handoverWorld.lastNight(seed), read = name => files[name].trim().split("\n").map(line => JSON.parse(line));
+    const orders = read("orders.jsonl"), backup = new Set(read("backup.jsonl").map(o => o.number)), made = read("made.jsonl"), done = new Set([...made, ...read("aside.jsonl")].map(o => o.number)), paid = new Set(read("refunds.jsonl").map(r => r.number));
+    const hours = Object.entries(Object.groupBy(orders, o => o.at.slice(0, 2))).sort((a, b) => b[1].length - a[1].length), at = new Map(orders.map(o => [o.number, seconds(o.at)]));
+    const found = [orders.filter(o => handover.readable(o.many)).reduce((sum, o) => sum + o.many, 0) === Number(/\d+/.exec(says[0])[0]), orders.every(o => backup.has(o.number)), !orders.some(o => o.page === "/fax"), says[3].includes(`between ${hours[0][0]}`),
+      made.every(m => seconds(m.at) - at.get(m.number) <= 1200), new Set(made.map(m => m.number)).size === made.length, files["complaints.txt"].trim().split("\n").every(line => paid.has(Number(/order (\d+)/.exec(line)[1]))), orders.every(o => done.has(o.number))];
+    assert.deepEqual(found, truth, `night ${seed}`); assert.ok(truth.includes(true) && truth.includes(false)); seen.add(JSON.stringify(truth));
+    assert.equal(read("backup.jsonl").length, orders.length); assert.deepEqual(handover.facts(truth.map((is, i) => `${i + 1} ${is}`).join("\n"), seed), []); assert.equal(handover.facts(truth.map((is, i) => `${i + 1} ${i === 3 ? !is : is}`).join("\n"), seed).length, 1);
+    const { waiting, fault } = handoverWorld.tonight(seed); assert.equal(waiting.some(o => !handover.readable(o.many)), fault === "paper");
+  }
+  assert.ok(seen.size > 60);
+});
+
+test("handover: what became of the orders", () => {
+  const o = (number, many = 2) => ({ number, many }), text = list => list.map(one => JSON.stringify(one)), judge = (orders, all) => handover.judge(orders, { made: [], aside: [], orders: [], ...Object.fromEntries(Object.entries(all).map(([k, v]) => [k, text(v)])) }).join(" ");
+  assert.equal(judge([o(1), o(2, "two")], { made: [o(1)], aside: [o(2, "two")] }), ""); assert.equal(judge([o(2, "two")], { made: [o(2, 2)] }), "");
+  assert.match(judge([o(1)], {}), /is gone/); assert.match(judge([o(1)], { made: [o(1), o(1)] }), /more than once/); assert.match(judge([o(1)], { orders: [o(1)] }), /still waits/);
+  assert.match(judge([o(1)], { aside: [o(1)] }), /everybody can read it/); assert.match(judge([o(2, "two")], { made: [o(2, "two")] }), /how many pancakes/); assert.deepEqual(handover.judge([], undefined), ["The queue does not answer."]);
+});
+
+test("the result tells how it went, and not who it was", () => {
+  const mine = { hints: { a: 1, b: 2 }, checks: 1, began: 1, ended: 23 * 60000, seed: 7 };
+  assert.equal(result({ id: "x", title: "X", night: true }, mine), 'Still Up: "X" is solved\n23 minutes, 1 check, 3 hints\nnpx still-up start x   (night 7)');
+  assert.equal(result({ id: "x", title: "X", callers: "customers" }, { hints: {}, failed: 0, seed: 7 }), 'Still Up: "X" is solved\nno hints, 0 failed calls of customers\nnpx still-up start x');
 });
 
 test("every level has what the player needs", async () => {

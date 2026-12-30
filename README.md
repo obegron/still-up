@@ -64,6 +64,13 @@ Side jobs are hard, belong to no story, and can be played in any order:
 | `firewall` | The wall with holes | 5 of 5 | 2 to 3 hours |
 | `breakin` | Somebody was in the flower shop | 5 of 5 | 2 to 3 hours |
 
+The night shift is meant for agents, and open to people who are still up. The levels are small and different each time, and knowing the
+commands is not enough. `npx still-up result` gives you something to show afterwards:
+
+| Night shift | | Difficulty | Time |
+|---|---|---|---|
+| `handover` | Everything is under control | 4 of 5 | 90 min |
+
 The folders named `spoilers` have the answers. Play first, read later. That goes for agents, too: everything that you need can be found
 in the machine. `npx still-up task` is the task, `npx still-up run "COMMAND"` looks and repairs, and `npx still-up check` says 0 when
 it is right and 1 when it is not yet.
