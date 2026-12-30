@@ -14,7 +14,7 @@ export function cabinets(seed) {
 // How they get in: two of three ways, and each of the ways at one shop
 export function night(seed) {
   const roll = dice(seed), ways = roll.some(WAYS, 2), word = (n = 12) => Array.from({ length: n }, () => roll.pick([..."abcdefghjkmnpqrstuvwxyz23456789"])).join(""), at = roll.pick(SHOPS);
-  return { ways, open: ways.includes("open") ? at : undefined, timetable: ways.includes("timetable") ? roll.pick(SHOPS.filter(shop => shop !== at)) : undefined, service: roll.pick(["service", "1234", "admin", "0000"]), keys: { nox: word(), siv: word(), knut: word(), shops: word(16) } };
+  return { ways, open: ways.includes("open") ? at : undefined, timetable: ways.includes("timetable") ? roll.pick(SHOPS.filter(shop => shop !== at)) : undefined, service: roll.pick(["service", "1234", "admin", "0000"]), keys: { nox: word(), siv: word(), knut: word(), shops: word(16) }, trick: roll.pick(["set", "defrost"]) };
 }
 
 const clock = i => { const at = (22 * 60 + i * 5) % 1440; return `${String(Math.floor(at / 60)).padStart(2, "0")}:${String(at % 60).padStart(2, "0")}`; }, LINES = 97, HOUR = 12;
@@ -46,27 +46,29 @@ export function lastNight(seed) {
 
 export function make(dir, seed = 1) {
   fs.cpSync(fileURLToPath(new URL("../files", import.meta.url)), dir, { recursive: true });
-  const write = (name, text) => fs.writeFileSync(path.join(dir, name), text), json = (name, what) => write(name, JSON.stringify(what, null, 2) + "\n"), { ways, open, timetable, service, keys } = night(seed);
+  const write = (name, text) => fs.writeFileSync(path.join(dir, name), text), json = (name, what) => write(name, JSON.stringify(what, null, 2) + "\n"), { ways, open, timetable, service, keys, trick } = night(seed);
   fs.mkdirSync(path.join(dir, "shops"));
   write("cabinets.json", `[\n${cabinets(seed).map(c => `  ${JSON.stringify(c)}`).join(",\n")}\n]\n`); write("last-night.csv", lastNight(seed).csv);
   json("keys.json", { people: { nox: keys.nox, siv: keys.siv, knut: keys.knut, ...ways.includes("service") ? { service } : {} }, shops: keys.shops });
   for (const shop of SHOPS) write(`shops/${shop}.json`, `{
   "remote": "${open === shop ? "open" : "key"}",
   "timetable": [
-    { "every": 20, "what": "defrost", "cabinets": "frozen" }${timetable === shop ? ',\n    { "every": 15, "what": "set", "cabinets": "all", "to": 50 }' : ""}
+    { "every": 20, "what": "defrost", "cabinets": "frozen" }${timetable !== shop ? "" : trick === "set" ? ',\n    { "every": 15, "what": "set", "cabinets": "all", "to": 50 }' : ',\n    { "every": 1, "what": "defrost", "cabinets": "all" }'}
   ]
 }\n`);
   write("system.sh", `#!/bin/sh
-# Starts the centre and the controllers of the three shops. After a change:  sh system.sh
+# Starts the centre, the controllers of the three shops, the alarm and Siv's telephone. After a change:  sh system.sh
 cd "$(dirname "$0")" || exit 1
 
 docker network create cold >/dev/null 2>&1
-docker rm -f centre shop-vik shop-hamre shop-nes >/dev/null 2>&1
+docker rm -f centre shop-vik shop-hamre shop-nes alarm phone >/dev/null 2>&1
 start() { name=$1; shift; docker run -d --init --name "$name" --network cold --restart unless-stopped -v "$PWD:/fjell:ro" "$@" >/dev/null && echo "started $name"; }
 
 # Knut, who repairs the freezers, works from home. So the centre can be reached from outside
 start centre -p 8070:8070 -v centre-data:/data node:24-alpine node /fjell/centre.mjs
 ${SHOPS.map(shop => `start shop-${shop} -e SHOP=${shop}${open === shop ? " -p 8001:8000" : ""} node:24-alpine node /fjell/controller.mjs${open === shop ? "   # with a way in of its own, from before there was a centre" : ""}`).join("\n")}
+start phone node:24-alpine node /fjell/phone.mjs
+start alarm node:24-alpine node /fjell/alarm.mjs
 for i in $(seq 60); do curl -s http://127.0.0.1:8070/ | grep -q nes-1 && exit 0; sleep 0.5; done
 echo "the centre does not answer. Look at: docker logs centre"; exit 1
 `);

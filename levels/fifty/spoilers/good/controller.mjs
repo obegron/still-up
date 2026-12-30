@@ -32,10 +32,10 @@ askCentre();
 setInterval(() => {
   minutes++;
   for (const c of cabinets) c.measured += (c.set - c.measured) * 0.02 + (Math.random() - 0.5) * 0.1;
-  for (const { every, what, cabinets: which, to } of own.timetable) if (minutes % every === 0) for (const c of cabinets.filter(c => which === "all" || c.kind === which)) {
-    if (what === "defrost") { c.measured += 1; c.defrosted++; }   // without it, ice grows, and in some days nothing is cold any more
+  for (const { every, what, cabinets: which, to } of own.timetable) if (minutes % every === 0) { if (what === "defrost") log(`defrosting: ${which}`); for (const c of cabinets.filter(c => which === "all" || c.kind === which)) {
+    if (what === "defrost" && !(minutes - c.last < 10)) { c.measured += 1; c.defrosted++; c.last = minutes; }   // without it, ice grows, and in some days nothing is cold any more
     if (what === "set") attempt(c, to, "the timetable");
-  }
+  } }
 }, 1000);
 
 http.createServer(async (req, res) => {
