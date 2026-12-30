@@ -95,6 +95,7 @@ BEA: I am from the harbour café. Our menu is number 17 in your office. I have c
 MR. JIT: Number 17? I know that one by heart!
 
 BEA: That is what I am afraid of.`,
+    expressions: { "MR. JIT: Number 17": "proud", "BEA: I am from": "frustrated", "BEA: That is what": "worried" },
     goal: `Open the machine with  npx still-up shell.  The office gives out texts:  curl http://127.0.0.1:8020/text/17  is the original, and  curl 'http://127.0.0.1:8020/text/17?to=nb'  the one in Norwegian. There are nb, de and fr. A correction is  curl -X PUT -d 'the new text' http://127.0.0.1:8020/text/17.
 
 office.mjs is the front office, and jit.mjs is Mr. Jit himself. What he knows by heart is in redis. What he does not know, the translators do, and they send a bill for each text.
@@ -117,6 +118,7 @@ MR. JIT: I work as always! What is asked for six times, I learn.
 OLGA: And what have you learned today?
 
 MR. JIT: Today... Funny. My head feels so full. In the night, there was this robot, who has read everything that we have. Every text! What an interesting customer. I have noted every word that it said.`,
+    expressions: { "MR. JIT: I work": "proud", "MR. JIT: Today...": "worried", "OLGA, who runs": "frustrated" },
     goal: `Mr. Jit must be able to learn something new again, even on the day after the robot was here. It comes every night, reads very many texts once, and never needs any of them again.
 
 We will send the robot, and then 40 customers who all want the same new text. For the last ones, the translators must not have any work.
@@ -143,6 +145,7 @@ MR. JIT: 900 times the same forty. I have no time to learn them, because so many
 OLGA: And why are they all asking you?
 
 MR. JIT: Because I have not learned them! Can't you see that I am busy?`,
+    expressions: { "MR. JIT: Not now": "shocked", "MR. JIT: 900 times": "frustrated", "MR. JIT: Because I": "frustrated", "OLGA: 900 texts": "shocked" },
     goal: `When many texts become popular at the same time, Mr. Jit must get them into his head while the customers keep coming. Now he gives up, and he stays behind until everybody has gone home.
 
 We will take 40 texts in three languages, and everybody asks for all of them, again and again. After some rounds, the translators must have nothing more to do.`,
@@ -161,6 +164,7 @@ We will take 40 texts in three languages, and everybody asks for all of them, ag
 YOU: Not the first and not the last?
 
 MR. JIT: I was just learning it! In that very moment! I cannot learn and listen at the same time.`,
+    expressions: { "MR. JIT: I was just learning": "frustrated", "BEA: It's me again": "frustrated" },
     goal: `The last one, and then everything together. A text can be corrected while Mr. Jit is learning it, or while it waits in his line. Afterwards, nobody may get an old one.
 
 We correct 25 texts while he learns them, and ask for them for a while. After that, the translators must have nothing to do. Then we send the robot, the crowd, and Bea once more.`,
@@ -182,3 +186,4 @@ MR. JIT: Good. I was just about to do that.
 What happened: Mr. Jit is a cache, with all three of the classic troubles. He kept a memory under a name that did not change when the text did, so that old and new could not be told apart. He kept everything for ever, until nothing new could get in, and the office said nothing about it, as "it is only a memory". And when many came at once, he saved time at the only work that would have made fewer come.
 
 To take with you: give a memory a name that says what it was made from, and an old one can do no harm. Decide what will be forgotten before the head is full, because then something else decides. Write down every error that you decide to ignore. If more work makes you do less of what prevents work, you will not get out of it by yourself, even when the crowd is small again. And a program that learns while it runs is a wonderful thing, as long as it also notices when it was wrong. In a tool that turns programs into faster ones while they run, this has a name: just in time.`;
+export const endExpressions = { "MR. JIT: Good.": "proud", "OLGA: The bill is small": "happy" };

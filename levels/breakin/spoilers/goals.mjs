@@ -159,6 +159,7 @@ RUTH: Two customers called. A stranger had phoned them, who knew which flowers t
 TOMAS: I have not touched anything. The shop is open, and it is the week of New Year: we cannot close it. The hosting company sent us proxy.log. That is from the machine in front of our shop, and nobody but them can write to it. The first column is a number.
 
 RUTH: Who was it? When did they come in, and how? I must tell the authority tomorrow, and they want to know exactly.`,
+    expressions: { "RUTH: Two customers": "shocked", "RUTH: Who was": "worried", "TOMAS: I have not": "frustrated" },
     goal: `Find every request of the intruder in proxy.log, from their first visit to the last. Write the numbers from the first column into the file intruder.txt, one on each line. Not those of others who only knocked.
 
 The folder shop/ has what was once put online, and system.sh how it runs. Look, but change nothing in the running shop yet: you will need its traces.`,
@@ -183,6 +184,7 @@ The folder shop/ has what was once put online, and system.sh how it runs. Look, 
 TOMAS: But that list has no card numbers in it. And the people who called us, they had been asked about their cards!
 
 RUTH: Then there is more. The authority asks: whose card digits, exactly? "Everybody, perhaps" is not an answer, they say. Only what we can prove. And I do not want to frighten anybody for nothing.`,
+    expressions: { "RUTH: So they": "shocked", "RUTH: Then there": "frustrated", "TOMAS: But that": "worried" },
     goal: `The intruder did not only take the list. They also began to collect something from each new order. Find it, and write the ids of all customers whose card digits they had collected by the end of 26 December into the file taken.txt, one on each line.
 
 The database is PostgreSQL, in the container db:
@@ -215,6 +217,7 @@ TOMAS: Then we close!
 RUTH: On the last Sunday of the year? We have rent to pay. No. You throw them out, and the shop stays open. But listen, the police called too. They want to have what these people left here. All of it, so do not simply delete things.
 
 TOMAS: And please, really out. My cousin had this. They cleaned everything, and on the next day it was all back.`,
+    expressions: { "RUTH: And it": "shocked", "RUTH: On the last": "frustrated", "TOMAS: Then we": "shocked", "TOMAS: And please": "worried" },
     goal: `First, put copies of the programs that the intruder left, and of the data that they collected, into the folder evidence/, as ordinary files, also packed with tar or gzip if you like.
 
 Then remove every way in which they still get data, or come back. There is more than one. It must stay so when the shop is started again.
@@ -241,6 +244,7 @@ The customers go on ordering at http://localhost:8300. No order may be lost, and
 RUTH: Wait. They came in once, without any password. What hinders them to do the same tonight?
 
 TOMAS: Nothing, I suppose. But customers love to send us pictures of their flowers. That must stay!`,
+    expressions: { "RUTH: Wait.": "worried", "TOMAS: Is it over": "worried" },
     goal: `Close the hole through which they came in, in the folder shop/, and put the repaired shop online. We will play the intruder, and not only with the exact words that they used.
 
 Customers must still be able to send pictures and see them, at least with names such as tulips-1.png and Roses_2.jpg.`,
@@ -264,6 +268,7 @@ Customers must still be able to send pictures and see them, at least with names 
 TOMAS: I looked at that log. There are almost seven thousand lines in it! Nobody reads that.
 
 RUTH: Nobody has to. Write something that reads it for us, and rings my telephone at night. But only when it is worth it. After three false alarms, I put it under my pillow.`,
+    expressions: { "RUTH: I have looked": "worried", "TOMAS: I looked": "frustrated" },
     goal: `Write watch.sh, which reads a log like proxy.log and tells whether somebody is breaking in, or takes our data:
   sh watch.sh proxy.log; echo "exit code $?"
 
@@ -310,3 +315,4 @@ What happened: the shop took the name of a customer's picture as it came. One "p
 To take with you: never trust a name that comes from outside. Do not run what visitors can write. Copy first, then clean, and look in every place where something can start by itself, the database too. Better than cleaning is to build again from what you know is good. And keep a copy of your logs where the shop cannot reach it.
 
 Two things that no check can see. The shop still talks to its database as the highest user, with the password "shop": give it a user of its own, who can only read flowers and add orders, and the next hole is a small one. And if you like, write Ruth's letter: at most 120 words, honest, and with what the customers should do now.`;
+export const endExpressions = { "RUTH: Thank you": "happy" };

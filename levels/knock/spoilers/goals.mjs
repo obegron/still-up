@@ -98,6 +98,7 @@ INGRID: Three customers wrote to me this week. They get strange letters: "Your p
 MAJA: The list of customers is behind the login. There are only three accounts: you, me and Jonas. I looked at the log, and there are hundreds of wrong passwords in it! But wrong is good, isn't it? Then they did not get in.
 
 INGRID: Did they all stay wrong?`,
+    expressions: { "INGRID: Three customers": "worried", "INGRID: Did they": "worried" },
     goal: `Find out whose account a stranger has got into, and from which addresses they have used it since. Write both into the file intruder.txt: the name of the account, and each address on a line of its own.
 
 There are two logs, and neither knows everything:
@@ -123,6 +124,7 @@ INGRID: ...
 JONAS: It is easy to remember! All right, all right. Give me a new one. I will write it down on the boat.
 
 MAJA: And then they are out?`,
+    expressions: { "INGRID: ...": "shocked", "JONAS, on the phone: My password": "worried", "JONAS: It is easy": "frustrated" },
     goal: `Give Jonas a new password with at least 12 characters, and write it into the file jonas.txt, so that he can log in with it. This is how to set one:
   docker exec office node /office/password.mjs NAME PASSWORD
 
@@ -144,6 +146,7 @@ After that, the stranger must be out, in every way. Ingrid and Maja keep their p
 INGRID: But please not like there! If they guess at my name all night, and in the morning my account is closed, then I cannot work.
 
 MAJA: And no customer may notice anything. There are houses where a hundred people share one address.`,
+    expressions: { "INGRID: But please": "frustrated", "MAJA: What bothers": "worried" },
     goal: `Make sure that nobody can guess passwords quickly any more. When somebody tries 60 within some seconds, at most 20 of them may still be looked at. The others get a different answer, such as 429 (too many requests).
 
 Meanwhile, Ingrid can log in from her desk with the right password, and customers can use the website as often as they like, also from the address of the one who guesses.`,
@@ -168,3 +171,4 @@ JONAS: My new password has 31 characters. I had to buy a bigger piece of paper.
 What happened: somebody knew our names, and guessed. That worked because nobody limited it, and because one password was a word that everybody knows. Both logs had written it all down, but one knew only the names, and the other only the addresses. And the session went on for two days after the guess, from another place, where no password was ever asked for again.
 
 To take with you: hundreds of wrong passwords are not the bad news. The one right password after them is. A new password alone does not throw anybody out: end the sessions, too. Slow down those who guess, by their address, and do not close the account, or everybody can lock out your colleagues. And a second proof at the login, such as a code on the telephone, would have ended this story on the first page.`;
+export const endExpressions = { "INGRID: I have called": "happy", "JONAS: My new": "proud" };

@@ -205,6 +205,29 @@ test("texts for the page: names and commands", () => {
   assert.equal(flat("Give up?"), "Give up?");
 });
 
+test("portraits follow the current dialogue and default to neutral", async () => {
+  const every = await catalogue(), mine = { dir: "/x", done: [], hints: {} };
+  const page = () => view(every, { playing: "museum", levels: { museum: mine } }, true).now;
+  const terry = task => task.message.map(line => line.parts[0]).filter(part => part.who === "TERRY").map(part => part.portrait);
+  assert.deepEqual(terry(page().tasks[0]), ["/portraits/terry/proud.webp", "/portraits/terry/worried.webp"]);
+  assert.ok(!JSON.stringify(page()).includes("terry/shocked.webp"));
+  mine.done.push(museum.goals[0].id);
+  assert.deepEqual(terry(page().tasks[1]), ["/portraits/terry/frustrated.webp", "/portraits/terry/shocked.webp"]);
+  const level = every.find(l => l.id === "museum");
+  level.goals = [{ ...level.goals[0], message: "TERRY: Four bytes.", expressions: undefined }];
+  mine.done = [];
+  assert.deepEqual(terry(page().tasks[0]), ["/portraits/terry/neutral.webp"]);
+});
+
+test("each expression belongs to somebody who speaks, and has a picture", async () => {
+  const faces = fileURLToPath(new URL("../lib/page/portraits", import.meta.url)), bad = [];
+  for (const l of await catalogue()) for (const [text, all = {}] of [...l.goals.map(g => [g.message, g.expressions]), [l.end, l.endExpressions]]) for (const [line, face] of Object.entries(all)) {
+    const who = /^(\p{Lu}[\p{Lu}. ]+)(?=[,:])/u.exec(line)?.[1].toLowerCase().normalize("NFD").replace(/\p{M}|\./gu, "").replaceAll(" ", "-");
+    if (!text.split("\n").some(it => it.startsWith(line)) || !fs.existsSync(path.join(faces, who ?? "", `${face}.webp`))) bad.push(`${l.id}: ${line}: ${face}`);
+  }
+  assert.deepEqual(bad, []);
+});
+
 test("the visitor of the dashboard", async () => {
   assert.deepEqual(answer("0 0 200 0.0123"), { which: 0, ok: true, ms: 12, what: "200" }); assert.deepEqual(answer("3 0 502 1.5"), { which: 3, ok: false, ms: 1500, what: "error 502" });
   assert.equal(answer("1 7 000 0.001").what, "no connection"); assert.equal(answer("1 28 000 10.0").what, "no answer in 10 seconds"); assert.equal(answer("1 1 ").what, "no answer"); assert.equal(answer(""), undefined); assert.equal(answer("sh: x"), undefined);

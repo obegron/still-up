@@ -16,6 +16,7 @@ export const goals = [
 INGRID, customer service: Good morning, and welcome! You know about computers, yes? Our website does not answer. It worked when I went to bed.
 
 JONAS, who built it: It runs in a container named "www". I have to drive the van today. You will manage!`,
+    expressions: { "INGRID, customer service": "happy" },
     goal: `Bring the website back. Everything happens in the machine. This opens a shell there, and exit leaves it again:
   npx still-up shell
 
@@ -37,6 +38,7 @@ The website should be at http://localhost:8300, also in the browser of your own 
     message: `INGRID: It is back, thank you! That was quick.
 
 But what if it happens again tonight? Somebody wrote to us at 03:12: "I typed 100% into your parcel search, and now nothing works any more." I like my sleep, and you like yours.`,
+    expressions: { "INGRID: It is back": "happy" },
     goal: `Make sure that the website is there in the morning, even if somebody does the same again.
 
 There are two ways, and either is fine: a website that gets up again by itself, or one that does not fall. Real companies want both.`,
@@ -66,3 +68,4 @@ export const end = `INGRID: Good night, then!
 What happened: in a web address, "%" begins a code, so a browser sends "100%" as "100%25". The program decoded that twice. The second time it found "100%", which is no complete code, and that one unexpected error ended the whole website.
 
 To take with you: docker ps -a, docker logs and docker start find and cure a lot. A program that starts again by itself gives you sleep, but it also hides the reason. So look into the logs in the morning, and repair that too.`;
+export const endExpressions = { "INGRID: Good night": "happy" };

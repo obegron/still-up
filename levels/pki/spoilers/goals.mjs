@@ -103,6 +103,7 @@ INGRID, customer service at Nordlys Parcels: Sorry to wake you. Customers get st
 JONAS, who built the system and is on holiday: Impossible. Nobody reaches customer data without a certificate from our own CA, and no key has been stolen. I have checked it twice.
 
 INGRID: You are on call. Is it us or not?`,
+    expressions: { "INGRID, customer service at": "worried", "INGRID: You are on call": "frustrated", "JONAS, who built the system": "proud" },
     goal: `Find out if somebody on the internet, without a certificate, can get customer data from the running system. If so, prove it: change proof.sh so that it prints data of a customer.
 
 What you have:
@@ -141,6 +142,7 @@ What you have:
 And be careful: the partners' programs call day and night. When they get errors, lorries stand still. Last time somebody "just restarted something", I had Acme on the phone for an hour.
 
 JONAS: That should not even be possible! Whatever you do, do not just block one visitor or one name. The next one tries another.`,
+    expressions: { "JONAS: That should": "shocked" },
     goal: `Repair the system so that nobody without a good certificate gets customer data, however they ask. The partners must be able to work as before, each with its own customers.
 
 \`docker logs partners\` shows each call that fails. Can you do it without a single one? Edit the files with your own editor, or with vi in the VM.`,

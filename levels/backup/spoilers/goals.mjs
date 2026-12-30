@@ -53,6 +53,7 @@ MAJA: I only wanted to delete my test order. I wrote "delete from orders", and I
 INGRID: The website still works, new orders come in. But the drivers ask what is in their vans!
 
 JONAS, on the phone: Keep calm. We have a backup of every night. I wrote it myself, and look at backup.log: "OK", thirty times. Take the one of last night, and everything is as before.`,
+    expressions: { "INGRID: The website still": "shocked", "JONAS, on the phone: Keep": "proud", "MAJA: I only wanted": "shocked" },
     goal: `Bring back the orders that are in the backups. New ones come in all the time, together with customers and payments: do not lose any of those.
 
 The backups are in backups/. The database is PostgreSQL, in the container db:
@@ -80,6 +81,7 @@ JONAS: That cannot be. OK means OK!
 MAJA: It is not in any backup. I looked into all of them. I am so sorry.
 
 INGRID: Wait. The drivers have lists. Each van gets the orders of the day on a tablet, with everything that they need to know. Do we have those somewhere?`,
+    expressions: { "INGRID: I see orders": "worried", "JONAS: That cannot": "shocked", "MAJA: It is not in": "worried" },
     goal: `Bring back the orders from 8 September, 02:00, until the accident today. The lists are in drivers/, one file for each day.
 
 What is in the database now must stay.`,
@@ -102,6 +104,7 @@ What is in the database now must stay.`,
 MAJA: We were lucky. The good backup was the oldest one. Tonight at two, the script would have deleted it.
 
 JONAS: I do not understand it. It says OK. I never saw an error!`,
+    expressions: { "INGRID: You two": "happy", "JONAS: I do not understand": "worried", "MAJA: We were lucky": "happy" },
     goal: `Repair backup.sh, so that Nordlys Parcels has a real backup every night: of everything in the database, as before in backups/shop-DATE.sql.gz.
 
 And when it goes wrong, for whatever reason: no "OK" in backup.log, an exit code that is not 0, and the last good backups must stay, however many bad nights follow.

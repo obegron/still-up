@@ -153,6 +153,7 @@ ELLA: Nothing. For a year!
 YOU: Look again.
 
 ELLA: Fine. ... Fine. ... Oh.`,
+    expressions: { "ELLA: A customer": "shocked", "ELLA: Nothing.": "frustrated", "ELLA: Fine.": "shocked" },
     goal: `The website runs in three copies, web1 to web3, behind a balancer: http://localhost:8500. Three parts of the page, header.html, order.js and footer.html, come from the CDN of another company, quicklibs. We have its checksums on paper, in vendor/.
 
 The container "internet" plays the internet of this morning. It belongs to others: you can ask it, for example from web1, but you cannot change it.
@@ -180,6 +181,7 @@ ELLA: Then switch it off!
 YOU: I can do better than that.
 
 ELLA: On Saturdays we have 80 orders before noon. Do better. But quickly!`,
+    expressions: { "ELLA: Then switch": "frustrated", "ELLA: On Saturdays": "frustrated" },
     goal: `Now the damage must stop, and customers should still be able to order. Every copy must deliver the page as it was: with the old header, footer and script.
 
 But first keep what is there: put each of the three changed files into the folder evidence/ , exactly as it was delivered. And put the three originals into the folder approved/ , under their old names. The checksums on the paper say whether they are the right ones.`,
@@ -205,6 +207,7 @@ ELLA: Whose?
 YOU: That we have to find out. They must call their bank today.
 
 ELLA: I cannot write to everybody who has ever bought a roll that their card was stolen! Half of the town would stand in the shop. And if I forget one...`,
+    expressions: { "ELLA: So it": "worried", "ELLA: Whose": "shocked", "ELLA: I cannot": "frustrated" },
     goal: `Find out whose cards were copied. Write their numbers into the file letter.txt, one on each line, such as c1234.
 
 logs/visits.log has each visit since Wednesday: the time, the customer, what they did, and the copy that answered. "GET /" loads the page, "POST /order" sends the form. logs/fetches.log says when each copy has fetched which file, and its size. Before Wednesday, all was well.
@@ -232,6 +235,7 @@ ELLA: As if somebody had put something into the flour, at the mill.
 YOU: And we never looked into the sack.
 
 ELLA: Then we take our own.`,
+    expressions: { "ELLA: But who": "worried" },
     goal: `The website must not need anybody else. We will start everything anew with system.sh, with empty caches, while the CDN delivers even worse things. Every copy must deliver the right page, and nobody may ask the CDN for anything.
 
 And tell the browser what is ours, with the header Content-Security-Policy: it may run only our own script, and no other one that somebody puts into the page. The page can send nothing to strangers, and the form only to us.`,
@@ -253,6 +257,7 @@ And tell the browser what is ours, with the header Content-Security-Policy: it m
 YOU: You have looked at one of three.
 
 ELLA: I have rolls in the oven. I cannot look at three pages all day.`,
+    expressions: { "ELLA: And who": "frustrated" },
     goal: `Write watch.sh. It will run in the machine every few minutes, and looks at what each copy really delivers, the page and the rules for the browser. For each copy that does not deliver the approved page, it writes a line such as  changed: web2  and puts a right copy in its place. Its exit code is then not 0. A copy that does not answer counts as well.
 
 If nothing was changed, its last line is  all is well  and its exit code is 0. It should end within two minutes. We will play the intruder, with small changes only, and look at the pages again after each run.`,
@@ -280,3 +285,4 @@ ELLA: She says that she has always known it.
 What happened: the page took three files from another company, without looking at them. Somebody changed them there. Each copy of the website fetched them at another time of the day, so what one saw depended on whose turn it was. The rude headline was only noise. The harm was in the page that looked fine: it sent every card to a stranger, and had done so since Thursday. The list of checksums on the CDN had been changed as well, and only the one on paper told the truth.
 
 To take with you: "I look at it, and it is fine" is one look at one copy. Ask each of them. Check what comes from others against something that they cannot change. Keep the evidence before you clean up. And when it is over, think of those to whom it has already happened. Best of all, never have in your page what is worth stealing: let a payment service ask for the card.`;
+export const endExpressions = { "ELLA: 98 letters": "happy", "ELLA: She says": "proud" };

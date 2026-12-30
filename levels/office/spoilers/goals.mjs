@@ -20,6 +20,7 @@ INGRID: A customer stands here with her telephone, and she says that our website
 JONAS: I see it too. I set up the new machine last night, and I tried everything. Then it is her telephone.
 
 INGRID: She is the fifth today.`,
+    expressions: { "INGRID: A customer stands": "worried", "INGRID: She is the fifth": "frustrated", "JONAS: I see it too": "proud" },
     goal: `Make the website reachable for everybody. In the machine, this works already:
   wget -qO- http://127.0.0.1/
 
@@ -46,6 +47,7 @@ INGRID: Excuse me?
 THE CUSTOMER: My son here played with the address. He put :4000 behind it, and now there is a list with names and telephone numbers.
 
 JONAS: That is our office page! Nobody knows that address!`,
+    expressions: { "INGRID: Excuse me": "worried", "JONAS: That is our office": "shocked", "THE CUSTOMER: My son": "shocked", "THE CUSTOMER: Oh, nice": "happy" },
     goal: `The office page must be reachable only from the machine itself, where Ingrid and Jonas use it:
   wget -qO- http://127.0.0.1:4000/
 
@@ -70,3 +72,4 @@ export const end = `INGRID: She sent a parcel, by the way. And her son wants to 
 What happened: Jonas opened two ports and mixed up the two ways. The website was open only at 127.0.0.1, which is always the computer that you sit at. The office page was open at every address, for the whole world.
 
 To take with you: "it works for me" says only that it works from where you are. So test from where the customers are. And an address that nobody knows is not a secret: children find it, and so do programs that try all of them, day and night.`;
+export const endExpressions = { "INGRID: She sent": "happy" };

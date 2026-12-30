@@ -39,6 +39,7 @@ export const goals = [
 INGRID: We were on television! Everybody wants us to come for a parcel. But the website says "Sorry" to each of them. It worked all week!
 
 JONAS: The website runs, I can see it. The orders are in /srv/parcels, that is a disk of its own. I made it small, because who would ever need more?`,
+    expressions: { "INGRID: We were on television": "shocked" },
     goal: `Make the website take orders again. Try it at http://localhost:8300, or in the shell of the machine:
   wget -qO- --post-data 'street=Fossveien 59' http://localhost:8300/order
 
@@ -60,6 +61,7 @@ Do not lose any order that we have already.`,
     message: `INGRID: They come in again! I love you.
 
 JONAS: You emptied it? Good. How long will that last? They show the film again on Wednesday, with ten times as many people watching.`,
+    expressions: { "INGRID: They come in": "happy" },
     goal: `The disk must not fill up again. Find out what writes so much, and stop it. The orders must still be saved.`,
     hints: [
       "Look at the disk, open the website a few times, and look again:  du -a /srv/parcels",
@@ -82,3 +84,4 @@ export const end = `INGRID: 97 new orders tonight. We need a third van!
 What happened: somebody had switched on a detailed log to look for a mistake, and nobody switched it off. It filled the disk that it shared with the orders, and then the orders had no room.
 
 To take with you: df shows which disk is full, du shows what fills it. Look before you delete. A deleted file keeps its room as long as a program has it open. And logs need an end: a limit, a date, or a disk of their own.`;
+export const endExpressions = { "INGRID: 97 new": "proud" };

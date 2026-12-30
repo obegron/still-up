@@ -91,6 +91,7 @@ INGRID: They go on tour, and their tickets are parcels, sent by us, with a small
 MAJA: I have built the ticket shop. It works very well. I have tried it with Jonas: both of us at the same time!
 
 JONAS: I got a ticket!`,
+    expressions: { "INGRID: Sit down": "happy", "JONAS: I got": "happy", "MAJA: THE Broken": "shocked", "MAJA: I have built": "proud" },
     goal: `This time you know the day and the hour. sh rehearsal.sh plays the rush in small, as often as you like, and says how it went. ORGANISER.md tells what the computer of the organiser can do, and what not.
 
 First the page with the tour, http://localhost:8300/tour : 300 people open it within a second, and nobody may see an error. The number of tickets on it may be old, but not older than ten seconds.
@@ -118,6 +119,7 @@ INGRID: Two? They ordered one!
 MAJA: They pressed twice. Everybody presses twice when nothing happens.
 
 INGRID: And who pays for the second one? If I have to call three hundred people on Friday evening, I will give them YOUR number.`,
+    expressions: { "INGRID: Two?": "shocked", "INGRID: And who pays": "frustrated", "MAJA: The page is fast": "happy" },
     goal: `Now the orders. 120 customers press "order" within a second, for 100 tickets, and many of them press twice. Each must get an answer at the first try: "Yes!" or "Sold out". It may take a while, but no errors.
 
 Each order number buys one ticket, however often somebody presses. That is also true when the shop was started again in between: whoever has a ticket already reads "Yes!" again. And all 100 are sold.`,
@@ -143,6 +145,7 @@ JONAS: What can still go wrong?
 MAJA: Do not say that.
 
 JONAS: I only mean: if one thing falls over on Friday, just one...`,
+    expressions: { "INGRID: They have hung": "proud", "JONAS: I only mean": "worried", "MAJA: Do not say": "frustrated" },
     goal: `This check is Friday, ten o'clock: 400 people look, 240 want a ticket, and there are 200. Whoever sees an error tries again, every second, for a minute. And one thing will fall over, shortly after ten: your ticket shop.
 
 At the end, everybody must know whether they have a ticket, and nobody may have two. How many people saw an error on the way is your score. Zero is hard! You can play Friday as often as you like, before it is real.`,
@@ -167,3 +170,4 @@ BJØRN, on a postcard: You lived longer than eleven seconds. We are impressed. H
 What happened: the shop was fine for two people. With hundreds, each of them asked a slow computer that takes only five questions at a time, and the others got an error. Then they pressed again, which made it even more. And an order was only "sell one", so pressing twice was buying twice.
 
 To take with you: find the narrowest place, and protect it. What is the same for all, ask once and remember for a moment. What must be done for each, put in a line: people rather wait than see an error. Give each order a number of its own, so that it can be repeated without harm, because it will be repeated. And before a big day, play it, and let something fall over on purpose. It is much nicer on a Wednesday.`;
+export const endExpressions = { "INGRID: Two hundred": "happy" };

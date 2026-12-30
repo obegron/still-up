@@ -37,6 +37,7 @@ INGRID: What happens at midnight?
 MAJA: If it is right, every browser will warn people about us. Nobody will order anything.
 
 JONAS is on a boat, without a phone.`,
+    expressions: { "INGRID: What happens": "worried", "MAJA, developer: Are": "shocked", "MAJA: If it is right": "worried" },
     goal: `Find out who is right. Whatever it is, customers must still get in after midnight, without a warning.
 
 The website is https://www.nordlys.test, at 203.0.113.10. \`docker logs customers\` shows each visit that fails. Can you do it without a single one?
@@ -69,6 +70,7 @@ The clock in the machine is real: \`date\` shows how long you have. renew.sh is 
 INGRID: And in September we sit here again, at night?
 
 MAJA: No, there is the renewal! Only... it ran twelve times and said "OK" twelve times, and tonight we were nearly closed.`,
+    expressions: { "INGRID: And in September": "frustrated", "MAJA: Phew": "happy", "MAJA: No, there is": "worried" },
     goal: `Repair the renewal, so that it needs nobody. When cron runs renew.sh, customers must get the new certificate, without any help from you.
 
 You can run it as often as you like:
@@ -100,6 +102,7 @@ You can run it as often as you like:
     message: `INGRID: One thing I do not understand. I look at the dashboard every morning. It was green all the time, also this afternoon! What is it good for, then?
 
 MAJA: It should have told us two weeks ago. And next time, something else will break the renewal.`,
+    expressions: { "INGRID: One thing": "worried" },
     goal: `Repair dashboard.sh. It should say OK only if customers get a certificate that is good for at least 14 more days, and else something that begins with RED. Also when the website does not answer at all.
 
   sh dashboard.sh`,
@@ -144,3 +147,4 @@ export const end = `INGRID: So green means green now. Good night!
 What happened: the renewal made a good certificate every Monday, and put it where nobody looked. Nobody had told nginx either. The dashboard looked at the same wrong file, so both agreed with each other, and both were wrong. The one in use was put there by hand in March, and nobody had thought of it since.
 
 To take with you: a job is done when customers have the result, not when the script ends. A check must ask what is really in use, from the side of the customers. It must warn while there is still time. And no answer is never a good answer.`;
+export const endExpressions = { "INGRID: So green": "happy" };

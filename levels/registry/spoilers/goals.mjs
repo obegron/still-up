@@ -127,6 +127,7 @@ TORA: Then all three stations were dark. Now one is back. Or two. It depends on 
 YOU: And which version is it?
 
 TORA: The latest! It says so everywhere: "latest".`,
+    expressions: { "TORA: I have made": "proud", "TORA: Then all": "shocked", "TORA: The latest": "frustrated" },
     goal: `There are three machines this time, which are one Docker swarm. Your folder is in all of them. Open the first one with  npx still-up shell , and the others with  npx still-up shell 2  and  npx still-up shell 3. The swarm takes orders on machine 1: docker service ls, docker service ps shop_site, docker service logs registry_line.
 
 Each station asks its own machine: curl http://127.0.0.1:8080. Our registry has all images, and everybody reaches it as 127.0.0.1:5000, through a line of the telephone company (line/, please leave it as it is).
@@ -154,6 +155,7 @@ What do the passengers get at each machine? And who turned the machines away whe
 YOU: The line is free again now. What was it at four?
 
 TORA: The backup. It always runs at four.`,
+    expressions: { "TORA: At five": "worried" },
     goal: `Bring version 2 to all three machines now. The passengers may notice it this one time.
 
 And look at why machine 2 still had version 1, and machine 3 had nothing: both had asked for the same name, at the same moment, from the same registry. You will need that for the next task.`,
@@ -180,6 +182,7 @@ YOU: So that nobody notices. Then you can do it on Friday at four.
 TORA: You are joking.
 
 YOU: On any Friday but this one.`,
+    expressions: { "TORA: Hm.": "worried", "TORA: You are joking": "shocked", "TORA: From now": "frustrated" },
     goal: `Make releases safe. You may change release.sh, stack.yml and app/Dockerfile as you like. We will run  sh release.sh N  on machine 1, twice, while passengers ask all three machines all the time.
 
 - No passenger gets an error, at no machine.
@@ -206,6 +209,7 @@ The service is still called shop_site, and everybody asks port 8080. N is a numb
 YOU: And if one of them had been broken?
 
 TORA: Then... it would be broken everywhere, one machine after the other. Very politely.`,
+    expressions: { "TORA: It works": "happy" },
     goal: `A release that goes wrong must harm nobody. release.sh ends with an exit code that is not 0, all machines have the old version, and no passenger has seen an error. We try two:
 
 - a new version that starts, but answers every passenger only with an error
@@ -232,6 +236,7 @@ TORA: Then another machine starts it. That is what a swarm is for!
 YOU: And from where does it get the image of the registry?
 
 TORA: From the regist... Oh.`,
+    expressions: { "TORA: Then another": "proud", "TORA: From the regist": "worried", "TORA: The electrician": "worried" },
     goal: `When machine 1 is out of service, the registry must come up on another machine by itself, with all the versions that it had, and must take new ones. Change registry.yml for that, and bring it out. There is no internet that could help: in April, nobody at the bus company has paid it.
 
 We take machine 1 out of service with  docker node update --availability drain tinydock-1 , look, and bring it back. The two services are still called registry_registry and registry_line, and everybody reaches them as 127.0.0.1:5000. There is only one line: the telephone company has not built a second one.`,

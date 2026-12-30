@@ -145,6 +145,7 @@ SINDRE: Well. Now and then one is red. Mostly at night. Then the build server ju
 VERA: And which one is it?
 
 SINDRE: That is the thing. Each time another one. I have looked at each of them on my computer, and they all work.`,
+    expressions: { "VERA: Two customers": "worried", "VERA: All of": "worried", "SINDRE: Impossible": "proud", "SINDRE: Well.": "worried", "SINDRE: That is": "worried" },
     goal: `The shop is in shop/, its tests are in test/, and  sh tests.sh  runs them. Four of the five are red now and then: mail, newest, coupon and delivery.
 
 A fault that comes and goes cannot be repaired, because nobody sees whether it is gone. So make each of them red every single time, on purpose, without changing the shop or the test. tests.sh can change the world around them: a slow disk, another time of day, a clock that stands still, other customers. See at its top how.
@@ -173,6 +174,7 @@ VERA: On Sunday it will be slow. And while we are at it: the newspaper printed 5
 SINDRE: The test for the coupon is green.
 
 VERA: Your tests are very friendly to you.`,
+    expressions: { "VERA: So we": "frustrated", "VERA: On Sunday": "frustrated", "VERA: Your tests": "proud", "SINDRE: The test": "proud" },
     goal: `There are three faults in the shop: the mails, the newest order, and the coupons, which none of the old tests can see. Repair them in shop/ . We then order in your shop ourselves: with a slow disk, with a clock that stands still, after midnight, and five customers at the same moment for the last three coupons.
 
 The shop keeps its addresses, such as POST /orders, and starts as before: api.mjs, mailer.mjs, and the data in /data. No longer waiting times, please. The tests are for later.`,
@@ -196,6 +198,7 @@ VERA: Then who tells me when somebody breaks it again?
 SINDRE: Nobody.
 
 VERA: Exactly.`,
+    expressions: { "VERA: Then who": "frustrated", "VERA: Exactly": "proud", "SINDRE: Nobody": "worried" },
     goal: `Now test/ . Your tests must be green whenever the shop is right: with a slow disk, at every time of day, and with other customers. And they must be red, at the first run, whenever the shop is wrong. That also goes for the coupons at the same moment, for which there is no test yet.
 
 We run them with a shop without faults, in bad surroundings, and then with five shops that each have one fault. No test may be switched off, or be made weaker.`,
@@ -221,6 +224,7 @@ VERA: Then I want to know that. And I want to know it on the first day, not on V
 SINDRE: So it should just be red?
 
 VERA: It should be red, and tell me what kind of red.`,
+    expressions: { "VERA: And ci": "frustrated", "SINDRE: But if": "worried", "SINDRE: So it": "worried" },
     goal: `Repair ci.sh. One red test is enough, and then the exit code is never 0, whatever comes after it. But ci.sh should run the tests a few more times then, not for a second chance, but to say what it is. Its last line begins with one of these:
 
   all right      everything was green, at the first run. The exit code is 0
@@ -251,3 +255,4 @@ SINDRE: It was right.
 What happened: four tests were red now and then, for four different reasons, and "just run it again" made all of them look the same. Two were wrong themselves: one shared a coupon with everybody, and one believed that it is the same day everywhere. But two had told the truth all the time. The shop lost a mail whenever the disk was slower than the mailer. And the worst fault, the coupons, was found by no test at all.
 
 To take with you: a test that fails one time in ten is a fault that happens to one customer in ten, until you know better. Do not repeat it, but ask what was different, and bring that about on purpose. Most of the time it is one of these: something takes longer, somebody else comes in between, it is another time, or something is left over. Wait for things, and never for a time. And if you repeat a red test, then only to learn from it.`;
+export const endExpressions = { "VERA: And?": "happy", "SINDRE: It was right": "happy" };

@@ -83,6 +83,7 @@ OLAV: They make it faster.
 AGNES: Each of them. What does each of them do?
 
 OLAV: ...it says "enjoy".`,
+    expressions: { "AGNES: Olav!": "frustrated", "AGNES: Each of": "frustrated", "OLAV: Impossible": "proud", "OLAV: ...it says": "worried" },
     goal: `Olav's lines are in 99-fast.conf, and system.sh loads them when the server starts.  sh evening.sh  plays a tournament evening, and shows four troubles that the server did not have before. Find for each one the line that causes it, and write the four into the file lines.txt:
 
   door        net.ipv4.something      nobody in the town can open the website
@@ -111,6 +112,7 @@ AGNES: I would take out what we do not understand.
 OLAV: Then the file is empty.
 
 AGNES: It is ten past seven.`,
+    expressions: { "OLAV: So we take": "worried", "OLAV: Then the file": "worried" },
     goal: `Repair it, so that it also holds after a power cut: the machine starts with the ordinary settings of Linux, and then comes system.sh. What you only did with sysctl -w is gone by then. So the repair must be in the files, 99-fast.conf or system.sh.
 
 Then the evening comes: the website opens in the town, moves are entered and saved, all 200 boards are connected, and 600 people watch at the same time.`,
@@ -136,6 +138,7 @@ AGNES: And the new engine does not start. It wants something from the kernel.
 OLAV: And this time I am not to look on the internet?
 
 AGNES: This time you look at the server.`,
+    expressions: { "AGNES: The evening": "happy", "AGNES: This time": "frustrated", "OLAV: I know": "proud", "OLAV: And this time": "worried" },
     goal: `Three things, and all must hold after a power cut as well:
 
 - all 150 boards of the youth tournament (the container relay) are connected to the federation
@@ -169,3 +172,4 @@ AGNES: Good. That is what we want.
 What happened: a list of settings from the internet, without a word about what they are for. Four of them take away something of which one never thinks: the way between two networks, memory that exists only on paper, port numbers, and the list of connections. None of it shows on an empty server. Some lines did nothing at all, one was the ordinary value, and one has not existed for years. All errors went to /dev/null.
 
 To take with you: the kernel has good values already. Whoever changes one should be able to say what hurt before, and measure whether it is gone. When something breaks, take back one line at a time, and remember that one trouble can hide another. Read the settings where the program lives: many belong to a network, and a container has its own, which you set with docker run --sysctl. The rest are for the whole machine, and reach every container at once.`;
+export const endExpressions = { "AGNES: Good.": "happy", "OLAV: I have measured": "worried" };

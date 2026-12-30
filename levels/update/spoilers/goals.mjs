@@ -25,6 +25,7 @@ export const goals = [
 MAJA, developer: Hi! Version 1.1 is out, with prices. I started it a minute ago, it worked fine on my laptop. My train leaves now, have a nice weekend!
 
 INGRID: The website is broken. All of it. Friday evening is when people send parcels!`,
+    expressions: { "INGRID: The website is broken": "frustrated", "MAJA, developer: Hi": "proud" },
     goal: `Customers must be able to use http://localhost:8300 again, and quickly. It does not matter with which version. You can find out later what is wrong.
 
 system.sh shows how everything is started. You can change it with your own editor, or with vi in the machine.`,
@@ -44,6 +45,7 @@ system.sh shows how everything is started. You can change it with your own edito
     message: `INGRID: Everything works again, thank you. One thing, though: the advertisement in tomorrow's newspaper says "See the price at once!" We need the new version. Tonight.
 
 MAJA, from the train: I have really tested it! It starts, it says that it is ready, and there is no error. Look yourself. It must be something on your side.`,
+    expressions: { "INGRID: Everything works": "happy", "MAJA, from the train": "frustrated" },
     goal: `Bring version 1.1 to the customers, and make it work: the website, the parcel search and the new prices.`,
     hints: [
       "Start version 1.1 again and ask both programs what they think:  docker logs app  and  docker logs edge  One is happy, the other is not.",

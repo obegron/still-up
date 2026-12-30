@@ -41,6 +41,7 @@ INGRID: The bank called. They ask why no customer has paid us since May. So I as
 MAJA: But that goes by itself. Every night at two, a job writes the invoices of the day before. I put it on this new machine on the first of June, and I tried it. It worked!
 
 INGRID: It has not written a single one in June.`,
+    expressions: { "INGRID: The bank called": "worried", "INGRID: It has not": "frustrated", "MAJA: But that goes": "proud" },
     goal: `First the money: write the missing invoices, for each day from 1 to 8 June. The orders are all there, in jobs/orders, and the invoices belong in jobs/invoices. The program jobs/invoices.sh says at its top how to use it.
 
 Why it does not run by itself is the next task.`,
@@ -63,6 +64,7 @@ MAJA: You see? It works! When I start it, it always works. It just does not do i
 INGRID: And who starts it tonight?
 
 MAJA: ... I set my alarm to two?`,
+    expressions: { "INGRID: Thank you!": "happy", "INGRID: And who starts": "frustrated", "MAJA: You see": "proud", "MAJA: ... I set": "worried" },
     goal: `Repair it so that the container night writes the invoices by itself, each night at two, and only then. Its clock shows the time of the machine (date).
 
 We will turn the clock to the next night, and look. jobs/ is /jobs in the container. After a change in the file crontab:  sh system.sh`,
@@ -105,3 +107,4 @@ export const end = `INGRID: The first customer has paid! Two parcels of books. I
 What happened: by hand, the job had everything that it needed: you, your folder, and a shell that reads the file. At night it had none of that. First the file was not allowed to run, and behind that waited the next one: it looked for the orders in the wrong folder. And since all its words went to /dev/null, it failed for eight nights, and told nobody.
 
 To take with you: a job that runs by itself does not run as you do. It has another folder, often another user and other settings, so say everything in the job, with whole paths. Try it the way it will run, not by hand. Never throw away what it says. And ask once whether the thing that it makes is there: that is worth more than the question whether it ran.`;
+export const endExpressions = { "INGRID: The first customer": "happy" };

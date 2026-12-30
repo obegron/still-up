@@ -35,6 +35,7 @@ INGRID: The guest book! 37 people had written in it, such nice things. I wanted 
 JONAS: I only put "Happy Easter!" on the website, an hour ago. I ran system.sh, as always. The files of the website are all there, look into the folder www!
 
 INGRID: Did you throw my guest book away?`,
+    expressions: { "INGRID: The guest book": "shocked", "INGRID: Did you throw": "frustrated" },
     goal: `Bring the 37 entries back into the guest book at ${SITE}. The two of today should stay.
 
 Read system.sh before you run it. It does more than start something.`,
@@ -57,6 +58,7 @@ Read system.sh before you run it. It does more than start something.`,
 JONAS: Then I run system.sh. Oh.
 
 INGRID: Yes. Oh.`,
+    expressions: { "INGRID: Yes. Oh": "frustrated", "INGRID: Thank you!": "happy", "JONAS: Then I run": "worried" },
     goal: `Change system.sh, so that Jonas can run it as often as he likes, and the guest book stays.
 
 Your 39 entries must still be there afterwards. Keep a copy of them before you try things.`,

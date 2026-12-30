@@ -111,6 +111,7 @@ EMIL: And while it counts, nobody can buy a ticket. The website is asleep!
 RUNA: But you have written that thing with the limits. "Thirty per cent of the processor, not more."
 
 EMIL: I have. And it says "finished", each time. There is not one error!`,
+    expressions: { "RUNA: But you have": "frustrated", "EMIL: And while": "shocked", "EMIL: I have. And": "frustrated" },
     goal: `limits.sh starts the night job, night.sh, and should leave it only a little of the machine. Try it with a clear night:
   sh limits.sh nights/clear
   top                          in a second terminal, and q ends it
@@ -137,6 +138,7 @@ night.sh and count.awk come from the university, and stay as they are. The websi
 EMIL: On Sunday there was frost on the cable, and some pictures were cut off in the middle. I have kept them. But that is the night job. Why does the website fall over?
 
 RUNA: And on Monday came the first meteors of the year, with 120 pictures. Since then, something of the night job runs all day. Each meteor night, there is one more of it!`,
+    expressions: { "RUNA: It is so": "happy", "RUNA: And on Monday": "worried" },
     goal: `Try it with the damaged pictures, if you dare:
   sh limits.sh nights/damaged
 
@@ -168,6 +170,7 @@ RUNA: Emil?
 EMIL: It always says "finished". It is the last line.
 
 UNIVERSITY: And the meteors go on until February.`,
+    expressions: { "RUNA: Emil?": "worried", "EMIL: It always": "proud", "UNIVERSITY: Your list": "frustrated" },
     goal: `limits.sh must say how the night has ended. Its last line and its exit code:
 
   all pictures are counted                   "finished"  in the line, and the exit code 0
@@ -199,3 +202,4 @@ RUNA: Forty chairs, and all are sold. For the meteors, I will put some on the ro
 What happened: limits.sh asked the kernel for four things. One was refused, one had a name that does not exist any more, and only one was taken. The fourth, putting the job into the group, came a second too late: its children had left already. And every answer of the kernel went to /dev/null.
 
 To take with you: a limit that nobody has read back is a wish. Whoever should be limited must be in the group before starting to work. When memory runs out, the kernel does not look for the guilty one, but for the biggest one, unless you have drawn a line around the guilty one. And a program that always says "finished" says nothing. Containers are made of the same groups: docker run --cpus, --memory and --pids-limit write into exactly these files.`;
+export const endExpressions = { "RUNA: Forty chairs": "proud", "UNIVERSITY: \"failed\"": "happy" };

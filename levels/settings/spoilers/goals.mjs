@@ -22,6 +22,7 @@ export const goals = [
 INGRID: At first I thought: how nice. But look at our website! "Call us: 000-0000. Open: sometimes." Who writes such a thing?
 
 JONAS: Nobody! The right number is in the settings. On Friday I moved them to where grown-up companies have them, to /etc/nordlys. I made the folder myself, and I can read the file. It is all in there!`,
+    expressions: { "INGRID: At first": "worried", "JONAS: Nobody!": "proud" },
     goal: `Make the website show the right telephone number again: http://localhost:8300
 
 The settings stay in ${FILE}, in the machine, and the website goes on running as the user node.`,

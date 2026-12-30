@@ -171,6 +171,7 @@ YOU: And the visitors?
 RUNA: Gone, long ago. It still does not work. Yesterday we gave the database twice the memory. Shall I just restart everything?
 
 YOU: Not yet. It will never tell us more than now.`,
+    expressions: { "RUNA: A blog": "shocked", "RUNA: All green": "worried", "RUNA: Gone, long": "frustrated" },
     goal: `The shop hangs right now, so look at it before you restart anything. It has five programs: gateway, orders, payments, stock and the database db. Four of them are in shop/ . The page to buy is POST /checkout at the gateway.
 
 Somebody waits for somebody, who waits for somebody, and in the end for the first one. Find this circle, and write it into the file circle.txt, one line for each that waits. The names are gateway, orders, payments, stock, db, and connection, which is one of the connections to the database that a program has. Only those that are part of the circle.
@@ -198,6 +199,7 @@ And a last line: how many customers at the same moment are enough, at least? For
 And now? The next customers come with the first train, in three hours.
 
 YOU: Now we may restart something. But let me first think of what those are doing who are in the middle of it.`,
+    expressions: { "RUNA: So nobody": "frustrated" },
     goal: `Get the shop to sell again, as it is, with as little damage as possible. The repair comes later.
 
 And then look at the books: some customers were in the middle of an order. What has become of their money, and of their goods? Every piece that has ever come from the factory (table delivered) must either be in the warehouse (table stock) or in a paid order (table orders). Bring that in order. The 700 old orders stay as they are.`,
@@ -224,6 +226,7 @@ And then look at the books: some customers were in the middle of an order. What 
 YOU: How many readers do they have?
 
 RUNA: More than four.`,
+    expressions: { "RUNA: The blog": "worried" },
     goal: `Repair the cause in shop/ . Forty customers at the same moment must each get an answer, and if possible their furniture. When it is too full, the shop may send some away with an error, but then they must not be charged, and their goods stay in the warehouse.
 
 The database gives each program four connections, and has no memory for more. What payments charges is written in its book, /data/charges, and that stays. So do the tables orders, stock and delivered, but you may add columns and tables. Build and replace with  sh system.sh orders  or another program, and try it with  sh customers.sh 40`,
@@ -249,6 +252,7 @@ YOU: Do they say no, or do they say nothing?
 RUNA: Does that make a difference?
 
 YOU: All the difference in the world. If somebody says nothing, then you do not know whether they have heard you.`,
+    expressions: { "RUNA: It works": "happy" },
     goal: `A program that says nothing must never again hold up all the others. We freeze payments (docker pause payments), and later stock, and customers go on ordering in the meantime.
 
 - Each customer gets an answer within 20 seconds. It can be a paid order, an error, or "we will see": the status 202, with "state": "pending". But no lie: who gets an error is never charged.
@@ -273,6 +277,7 @@ YOU: All the difference in the world. If somebody says nothing, then you do not 
 YOU: No. Each program was asked "do you live?", and it did.
 
 RUNA: Then ask them something better.`,
+    expressions: { "RUNA: One thing": "worried" },
     goal: `Write alarm.sh. It will run in the machine every minute, and looks once at the shop. When all is well, its last line is  all is well  and its exit code is 0. When customers cannot buy, its last line is  cause: NAME  and the exit code is not 0. NAME is the program that is the cause: payments, stock, orders, db or gateway. It is not one that only waits for the cause.
 
 It must be at its end within a minute, whatever happens, and it must not order anything. We freeze one program after the other. And we will try a night like that one, when every program answers /health, and nobody can buy anything.`,
@@ -297,3 +302,4 @@ YOU: Fewer customers.
 What happened: an order held a connection to the database while it asked the payments. The payments asked the orders for the number of open orders, and for that, the orders needed another connection. With three customers there was always one left. With four at the same moment, all were taken, and everybody waited for somebody else. No program was broken, none was busy, and so nothing was red. As nobody ever gave up, it did not end when the customers had gone.
 
 To take with you: never hold something rare while you wait for somebody else. Give each question an end, but remember that no answer is not a no: it may still happen, later. So write down what you are about to do, make each step so that doing it twice does no harm, and let somebody finish what is left. And do not ask a program whether it lives. Ask it for what your customers want.`;
+export const endExpressions = { "RUNA: Number four": "proud" };

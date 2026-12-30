@@ -125,6 +125,7 @@ TERRY: That's impossible. Nothing in here has been touched since 1994. That is t
 LOU: And the car park gives money back. A man just drove away with two million euros.
 
 TERRY: ... In coins?`,
+    expressions: { "TERRY: That's impossible": "proud", "TERRY: ... In coins?": "worried", "LOU: Everything on": "shocked", "LOU: And the car park": "shocked" },
     goal: `Open the machine with  npx still-up shell.  The museum is at  curl http://127.0.0.1:8086 , the car park at  /gate , and the book of the gate at  /gate/book.  The program is museum.mjs.
 
 What time does the museum believe that it is? In the book of the gate you can see how it lost its way, while the club for old cars came in. Write two times into the file when.txt, one on each line: the last second in which the museum knew the right time, and the one that it believed in one second later. They look like this:
@@ -152,6 +153,7 @@ YOU: Everybody else has taken 64 for that.
 TERRY: SIXTY-FOUR! Do you know how many bits that is? That is twice as many! In my museum, a time has 32 bits, or it goes out by the same door that you came in.
 
 LOU: He means it. He has measured my telephone.`,
+    expressions: { "TERRY: Full?": "frustrated", "TERRY: SIXTY-FOUR": "shocked", "LOU: He means": "frustrated" },
     goal: `The board and the car park must be right again: what is on show and what is coming soon, how old it is, when a car came, and what it owes. Not only tonight. We will also look in 2062 and in 2098, "as a museum thinks in long times," says Terry.
 
 Terry's rule: in the database, a time keeps its four bytes. He looks at the columns at, made and opened himself. And he does not let anybody put back the clock.
@@ -178,6 +180,7 @@ TERRY: At least it says something. That is an honest till.
 LOU: And it has forgotten who came tonight.
 
 TERRY: See? It is not perfect. It is only perfectly good.`,
+    expressions: { "TERRY: At least it says": "proud", "TERRY: See? It is not": "proud", "LOU: There is a queue": "worried", "LOU: And it has forgotten": "frustrated" },
     goal: `The till must sell tickets again:  curl -X POST 'http://127.0.0.1:8086/sell?kind=adult' . And the list of the day,  curl http://127.0.0.1:8086/today , must show everything that was sold since midnight, with the right time.
 
 This, too, must work tonight, in 2062 and in 2098, and with four bytes for each time.
@@ -205,6 +208,7 @@ TERRY: An honest man! Did you like the museum?
 MAN: Very much. I'd like to pay for the parking, please.
 
 LOU: There were some more like him tonight. I mean, with minus.`,
+    expressions: { "TERRY: An honest man": "happy", "LOU: There were some": "worried", "MAN: I was here": "worried", "MAN: Very much": "happy" },
     goal: `In the table payments, some cars have paid an absurd amount in this night. Write the right one: 2 euros for each hour that has begun, from when they came until they went. The table gate knows both. All other payments are right, and stay as they are.
 
   docker exec -it db psql -U postgres museum`,
@@ -231,3 +235,4 @@ TERRY: On the 8th, I am on holiday.
 What happened: many computers count the time in seconds since 1970. With 32 bits and a sign, the largest number is 2147483647, and that was the 19th of January 2038, 03:14:07. One second later, the same bits meant a day in December 1901. The museum believed it, and went on. The till refused. The first one made wrong bills for an hour, and the second one made a queue, but nothing that anybody had to repair.
 
 To take with you: a number in a computer is only bits, and the program that reads it decides what they mean. Two that read them in different ways will not agree, and neither of them will notice. What has been written is not always broken when it looks so: first find out how to read it. If you must stop in time, stop with an error, and not with a wrong answer. And everybody else should simply take 64 bits. But do not tell Terry.`;
+export const endExpressions = { "TERRY: On the 8th": "proud", "LOU: So now": "happy" };

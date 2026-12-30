@@ -30,6 +30,13 @@ the task beside a terminal (`--web`, `--app`). Both can be open together: the st
 machine. The page is only for this computer, has a secret key in its address, and is never told a hint or a task before its time.
 `lib/terminal.mjs` gives the page a real terminal by way of `tinydock exec`, until tinydock has `openTerminal()`.
 
+## Night shift
+
+A third group, meant for agents, and open to people: small levels, two machines at most, no Kubernetes. They are less about knowing
+commands and more about judgment: doubt what you are told, do no harm, know when it is really repaired. The cast are agents.
+Names, places and faults change with each start, so that old answers help less. At the end there is a result to show: time, checks,
+hints, and customers who noticed. First comes one about a handover, and one about IPv6 when the machines can do it.
+
 ## Ideas
 
 - **More of the dashboard.** The finished one is there: a visitor who asks every few seconds (`lib/watch.mjs`), and shows the symptom and
@@ -40,6 +47,9 @@ machine. The page is only for this computer, has a secret key in its address, an
 
 ## Rules for a level
 
+- `expressions` of a goal, and `endExpressions`, give the beginning of a line and the face of who says it: happy, proud, worried,
+  frustrated or shocked. Without one it is neutral. The faces are in `lib/page/portraits/NAME/`.
+- A check that takes long says what it does: `tell(text)`. Nothing that the task does not say.
 - `watch` in level.mjs says what the visitor of the dashboard asks for. Only what changes nothing: no logs that the player reads, no
   caches, no counted requests. Otherwise the level has none. Test it with `STILL_UP_WATCH=1 npm run test:vm LEVEL`.
 - Checks look at what customers get, not at how it was repaired. Any good repair passes.

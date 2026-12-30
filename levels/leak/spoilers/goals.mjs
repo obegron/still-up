@@ -194,6 +194,7 @@ EMIL: I am her son. I made it start again every three hours, by itself. That wor
 ASTRID: Last week somebody gave the database more connections, for a lot of money. It lived a little longer, and then it died of something else.
 
 EMIL: This here is our test shop, not the real one. You can break it as often as you like. Its visitors do what the real ones do, but 30 times as fast. So an hour takes two minutes, and "in the afternoon" is after about four of them.`,
+    expressions: { "EMIL: I am her": "proud", "ASTRID: The search": "frustrated", "ASTRID: Last week": "worried" },
     goal: `More than one thing in this shop runs out, sooner or later. Find out what, and which kind of request uses it up. Look at the running shop, at the program in shop/, and at what the visitors ask for.
 
 Write one line for each thing that runs out into the file causes.txt: a request that uses it up, when that same request comes again and again to a shop that has just been started. Just its address, as in the program visitors/visitors.py. Where it needs another number each time, write {n}. So lines look like this:
@@ -226,6 +227,7 @@ docker logs -f visitors  shows how the visitors are. When the shop is dead,  sh 
 ASTRID: Can you repair it so that it lives a month? Without anybody who starts it again at night?
 
 EMIL: And no bigger machine, please. The last bill was enough. And I do need that log: when a customer calls, I look up what they did.`,
+    expressions: { "EMIL: And no bigger": "worried", "EMIL: Three!": "shocked", "ASTRID: Can you": "worried" },
     goal: `Repair the program in shop/ so that it could run for a month, and put it online:  sh system.sh api
 
 ${limits} The answers stay the same, too. The log in /var/log/shop still tells of each request, with its address, at least for the last while. And an old link such as /article/lamp-7 may get an error, but not one of 500 or more.
@@ -251,6 +253,7 @@ We will send weeks of visitors within a minute or so. The baskets are for later.
 EMIL: Already done. But one day I will bring a new version, and then it starts again after all. Yesterday a woman had seven lamps in her basket, for a dance in a barn. Then came my restart. She has not come back.
 
 ASTRID: And families share a basket, you know. They all sit on the sofa, each with a telephone.`,
+    expressions: { "EMIL: Already done": "frustrated", "ASTRID: It runs": "happy" },
     goal: `A basket must survive a restart of the container api, and also a new container:  sh system.sh api
 
 The addresses stay the same: /basket?user=u1&add=7 puts article 7 into the basket of u1, and /basket?user=u1 shows it, as a list in the order in which things came in. When several people put something into the same basket at the same moment, nothing may be lost.
@@ -276,6 +279,7 @@ All that you have repaired must stay repaired.`,
 EMIL: It asks whether the shop is alive. And it was, each time. Until it was not.
 
 ASTRID: I do not want to hear that it is dead, I hear that from my customers. I want to hear that it will be dead at four o'clock. While I still have time to drink my coffee.`,
+    expressions: { "EMIL: It asks": "worried", "ASTRID: One more": "frustrated", "ASTRID: I do not": "frustrated" },
     goal: `Write forecast.sh, which looks at the running shop from outside:  sh forecast.sh; echo "exit code $?"
 
 It looks for at most 30 seconds. For each thing that will be full within the next two hours of the shop (that is four minutes here), if it goes on like this, it prints one line that begins with its name: connections, log or memory. Then its exit code is not 0.
@@ -305,3 +309,4 @@ EMIL: I have taken down the green page. What do I put on the wall instead?
 You tell him: how many connections are in use, how full the log is, and how much memory is left, each with the hour at which it will be full. Not how busy the processor is, and not how many requests come in: those looked fine until the end. And "alive" is a question for the past.
 
 And be honest with Astrid. A test of some minutes finds what grows with each request. It does not find what grows a little each day, or what happens only at the end of a month. For that, there is forecast.sh, and it should run all the time.`;
+export const endExpressions = { "EMIL: I have taken": "worried", "ASTRID: It is four": "happy" };

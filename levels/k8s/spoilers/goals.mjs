@@ -142,6 +142,7 @@ MIRA: I have released version 2. Then it worked. For a moment. I have started al
 YOU: And what does Kubernetes say?
 
 MIRA: That everything is well. Running, Ready, green everywhere. I have never seen so much green. And the doors open at seven!`,
+    expressions: { "MIRA: The website": "worried", "MIRA: I have released": "frustrated", "MIRA: That everything": "frustrated" },
     goal: `There are two machines, vm1 and vm2. Your folder is in both. Open the first with  npx still-up shell , where kubectl works, and the second with  npx still-up shell 2.  What runs is in cinema.yaml, and the programs are in site/.
 
 Visitors ask  curl -m 10 http://127.0.0.1:30080  in both machines, and most of them wait for ever. Make the website answer again before the doors open. You do not have to know why yet.
@@ -196,6 +197,7 @@ YOU: What do the others do while one of them asks?
 MIRA: They wait their turn.
 
 YOU: And if it never comes?`,
+    expressions: { "MIRA: But why": "worried" },
     goal: `Bring out version 2 so that it keeps running. You may change site/site.mjs and cinema.yaml. It must still count the languages, and show them at /languages.
 
 - Visitors come many at a time, and each one is counted, exactly once.
@@ -225,6 +227,7 @@ MIRA: Not at all! "Successfully rolled out", it says so. There are two pods, and
 YOU: And your telephone, does it ring then?
 
 MIRA: ... Is that why?`,
+    expressions: { "MIRA: Not at all": "frustrated", "MIRA: ... Is": "worried", "MIRA: There is a mistake": "worried" },
     goal: `We run  sh release.sh N  while visitors come to both machines all the time. Nobody may get an error or be turned away, and when release.sh has ended with the exit code 0, everybody gets the new version.
 
 You may change cinema.yaml, site/site.mjs and release.sh. The distributor of the films stays slow: a pod needs its quarter of a minute.`,
@@ -251,6 +254,7 @@ MIRA: Kubernetes has a command for that. It takes everything away from a machine
 OLE: And?
 
 MIRA: It has never ended.`,
+    expressions: { "MIRA: It has never": "frustrated", "OLE: And?": "worried" },
     goal: `We take first one machine out and then the other, with  kubectl drain NODE --ignore-daemonsets --delete-emptydir-data , and bring each one back with  kubectl uncordon.  Meanwhile, visitors come all the time.
 
 - Each drain ends. It may take some minutes, as long as it goes on.
@@ -280,3 +284,4 @@ YOU: Yes. But now it means something.
 What happened: version 2 took a lock, asked for the visitor's language, and gave the lock back. The neon sign has no language. The program failed in the middle, the lock stayed in Redis, and from then on every pod waited for one that would never come. New pods waited as well, as the lock was not in the pods. And the sign had the same label as the website, so that the service sent it every third visitor. It never let one of them in.
 
 To take with you: "Running" says that a program has started, and "Ready" says what you have told it to say. Nothing more. First take back the last change, and then look for the cause. A lock needs an end, even when its owner has none. Whoever leaves should first stop letting people in, then serve those who are inside, and then go. And a rule that protects something must also allow it to move.`;
+export const endExpressions = { "MIRA: It is still": "proud" };

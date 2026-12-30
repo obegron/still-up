@@ -33,6 +33,7 @@ INGRID: The drivers complain. Every few minutes, their scanners show an error, f
 MAJA: The program that makes the labels seems fine. It runs, I looked. And when I look again, it runs since one minute. That is strange, I have not touched it since April!
 
 JONAS: I gave it 100 MB of memory. That is a lot for a few labels.`,
+    expressions: { "INGRID: The drivers complain": "worried", "JONAS: I gave it": "proud", "MAJA: The program that": "proud" },
     goal: `Find out why the container "labels" starts again and again, and repair the reason. Its limit of 100 MB must stay: the machine has other work to do.
 
 There are only 60 parcels today. The scanners ask for the same ones all the time. This shows how the program is:
@@ -56,6 +57,7 @@ There are only 60 parcels today. The scanners ask for the same ones all the time
 Now listen, this is still a secret: from June on, we carry the parcels of a big shoe shop. Not 60 a day. Six hundred, or more!
 
 MAJA: Then I should better look at that program again. Every parcel has a label of its own...`,
+    expressions: { "MAJA: Then I should": "worried" },
     goal: `Make sure that the program also survives many different parcels, still with 100 MB.`,
     hints: [
       "How big is one label? labels/server.mjs says how many points it has, one byte each. How many of those fit into the 60 MB that it has for its data?",

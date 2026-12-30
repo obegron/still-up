@@ -85,6 +85,7 @@ SELMA: Our insurance has sent somebody to look at the server, from outside. The 
 KÅRE, on the phone: That cannot be. I wrote that firewall myself, before I retired. Every rule is in it. You can read it!
 
 SELMA: I did. It looks fine to me. But last night, somebody put the same song into the playlist, two hundred times.`,
+    expressions: { "SELMA: Our insurance": "frustrated", "K\u00c5RE, on the phone": "frustrated" },
     goal: `RULES.md says who may connect to what. Look from outside at what is really open, and write each connection that works but should not into the file open.txt. One on each line, first the address and then the port:
   203.0.113.9 80
 
@@ -112,6 +113,7 @@ Change nothing yet, and do not run firewall.sh now: that would change what you s
 SELMA: And something else is strange. The server has not been able to fetch the weather for months. And once I ran your firewall.sh, because it says that one can run it at any time. Then the studio could not play a single song, until we started the whole machine again.
 
 KÅRE: At any time, yes. I wrote that before you had those containers.`,
+    expressions: { "SELMA: And something": "worried", "K\u00c5RE: I do not": "worried", "K\u00c5RE: At any": "proud" },
     goal: `Repair firewall.sh, so that every line of RULES.md is true. The limit for SSH is for later, it only has to be open. Everything is allowed: iptables, ip6tables or nft.
 
 We will start the server as after a power cut: there are no rules, then comes firewall.sh, and then Docker, which writes its own rules. Then we look from outside, with IPv4 and IPv6, and from inside.
@@ -139,6 +141,7 @@ And after that, Docker needs to write its rules again:  sh restart-docker.sh`,
 KÅRE: And containers come and go, I have read. Next week you want one for the listeners' photos. Does somebody have to change the firewall each time?
 
 SELMA: Only if somebody outside should see it. I hope.`,
+    expressions: { "SELMA: \"Can be": "worried", "SELMA: Only if": "worried", "K\u00c5RE: And containers": "worried" },
     goal: `Your firewall must also hold, and nothing may stop working, when
 
 - firewall.sh is run again, while everything runs, without starting Docker again after it
@@ -181,6 +184,7 @@ SELMA: For each? In January the disk was full. Of lines.
 KÅRE: ... And at SSH, nobody can try more than four times in a minute. I was proud of that one.
 
 SELMA: Somebody tried nine thousand passwords last night.`,
+    expressions: { "SELMA: The insurance": "happy", "SELMA: Somebody tried": "shocked", "K\u00c5RE: That is": "frustrated", "K\u00c5RE: ... And": "worried" },
     goal: `Two more things in firewall.sh:
 
 - One address may open at most 4 connections to SSH (port 22) in a minute, with IPv4 and with IPv6. The fifth gets no answer. A minute later, it may try again. Others must not notice any of this.
@@ -231,3 +235,4 @@ SELMA: Tonight at eight: two hundred different songs.
 What happened: the rule for the playlist stood in INPUT, where no packet for a container ever comes by. Docker sends them on, and its own rules let everybody in. The rules for IPv6 did not exist at all, one network was 256 times too big, and the limit for SSH stood behind the rule that had already said yes. No answer to the server's own questions was let in. And running the script again deleted the rules of Docker, so the playlist was closed for all until the next start, and then open for all.
 
 To take with you: a firewall is what it does, and not what it says. Look from outside, from an allowed address and from one that is not, with IPv4 and with IPv6. Look again after Docker has started, and after a container was replaced. Publish a port only where it is needed:  -p 127.0.0.1:6379:6379  is reached by the server alone. And before you change the wall around a computer that is far away, make sure that somebody opens it again if you do not come back.`;
+export const endExpressions = { "SELMA: Tonight": "proud", "K\u00c5RE: I have read": "worried" };

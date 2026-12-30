@@ -32,6 +32,7 @@ INGRID: The website says: "A parcel of 5 kilos: we do not know". Of course we kn
 MAJA: Oh. Yesterday evening I tidied up. The containers had such strange names, and now each is called what it does. I changed nothing else, really. And now the log of the website is full of somebody called Bob. Who is Bob?
 
 JONAS, on the phone: Bob? No idea. Never heard of him.`,
+    expressions: { "INGRID: The website says": "shocked", "JONAS, on the phone: Bob": "worried", "MAJA: Oh. Yesterday": "worried" },
     goal: `Make the website show the price again: http://localhost:8300
 
 The containers keep Maja's new names.`,
@@ -53,6 +54,7 @@ The containers keep Maja's new names.`,
 MAJA: Those are not ours, we bought them. I cannot change the program on them. I looked at what they ask for, and... they ask for Bob, too.
 
 JONAS: Bob! Now I remember. That was the first computer of this company. It stood under my bed.`,
+    expressions: { "INGRID: The drivers are calling": "frustrated", "JONAS: Bob!": "happy" },
     goal: `Make the prices reachable for the tablets as well. They ask  http://bob:3000  in the network parcels, and that cannot be changed. The container tablet does the same as they do:
   docker logs --tail 3 tablet
 
@@ -74,3 +76,4 @@ export const end = `JONAS: Good old Bob. He had a fan like a vacuum cleaner.
 What happened: programs find each other by name, and the name of this container was not only a label. The website asked for it, and so did the tablets. When Maja gave it a better name, nobody told them. And while tidying up, the container also lost its network, and without a common network not even the right name helps.
 
 To take with you: before you change a name, find out who uses it: search the files, and look at who asks. Some of those who ask are not yours, so keep the old name as a second one for a while. Use names and not addresses, because addresses change. And give things names that say what they do. Then nobody has to ask who Bob is.`;
+export const endExpressions = { "JONAS: Good old": "happy" };

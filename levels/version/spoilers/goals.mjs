@@ -56,6 +56,7 @@ INGRID: On the wall it says 89. What did you do to Oslo?
 MAJA: Nothing! The machine in Oslo was off this morning, and I started it again. That is all.
 
 I called Vekt, too. They say: "Which version do you have? We only have the newest one." And I said: "The latest!"`,
+    expressions: { "INGRID: A customer is standing": "frustrated", "INGRID: On the wall": "frustrated", "MAJA: That cannot": "worried", "MAJA: Nothing!": "frustrated" },
     goal: `Both scales must say the prices of the list on the wall, prices.txt:
   Oslo    http://localhost:8301/?kilos=5
   Bergen  http://localhost:8302/?kilos=5
@@ -79,6 +80,7 @@ The containers keep their names. Be careful with Bergen: it is the only one that
 MAJA: Vekt sends us new versions whenever they like. Some of them are good! But I want to be the one who decides when we take one.
 
 INGRID: And not on a morning with a queue up to the street.`,
+    expressions: { "INGRID: And tomorrow": "worried", "INGRID: And not on": "frustrated" },
     goal: `Vekt will send another version tonight, and it will be the new latest. After that we run  sh system.sh , for both scales. Nothing may change, until somebody changes system.sh.`,
     hints: [
       "What exactly does system.sh ask for? If it is a name that Vekt can move, then Vekt decides.",
@@ -106,3 +108,4 @@ export const end = `MAJA: I called Vekt once more. "Which version do you have?" 
 What happened: both scales had the same line in system.sh, but not the same program. The name latest had moved to a newer image in the meantime. Bergen still ran what the name meant in June, and Oslo got what it meant this morning. A restart was enough to change the price.
 
 To take with you: latest is not a version. It only says which image got that name last. Write down exactly which one you run, and a restart is again only a restart. Then a new version is a change like any other: you decide on it, you try it, and you know the way back. And before you throw away the old one, look whether it is the only one that works.`;
+export const endExpressions = { "MAJA: I called Vekt": "proud" };

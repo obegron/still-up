@@ -56,6 +56,7 @@ MAJA: I look at it here, and it is not that bad? On my computer it is fast. But 
 JONAS, on the phone: Buy a bigger computer!
 
 MAJA: On Tuesday I only changed one small thing. Customers can write np-000123 now, in small letters. They love it!`,
+    expressions: { "INGRID: Customers say": "worried", "JONAS, on the phone: Buy": "proud", "MAJA: I look at it": "worried" },
     goal: `Find out why the website needs so long for one parcel, and repair it: http://localhost:8300/parcel/np-000123
 
 Small and capital letters must both work, as they do since Tuesday. We do not take the time, because each computer is different. We count how much the database has to read for one parcel.
@@ -81,6 +82,7 @@ But since you are here: the drivers. In the morning they open the list with thei
 MAJA: It should be better too now, it asks for the same parcels.
 
 INGRID: It is better. But one page with 120 lines, how can that take so much longer than one parcel?`,
+    expressions: { "INGRID: Fast as": "happy", "MAJA: It should be": "proud" },
     goal: `Make the page for a van better: http://localhost:8300/van/7
 
 It must show the same as now. We count the questions that the website asks the database for one such page. A handful is enough, however many stops there are.`,
@@ -106,3 +108,4 @@ export const end = `INGRID: The drivers left ten minutes earlier today. One of t
 What happened: on Tuesday, a small friendly change made the database read all of its parcels for each customer, because its index did not fit the question any more. With fifty parcels nobody would ever see that. And the page for the vans asked 121 questions, where one is enough. That was slow from the start, and nobody had said so.
 
 To take with you: when something is slow since a certain day, ask what changed on that day. Do not guess what a database does, let it tell you: explain shows how it looks for something, and pg_stat_statements what it is asked, and how often. Try things with as much data as the real system has. And a bigger computer would have helped, too. For about a month.`;
+export const endExpressions = { "INGRID: The drivers left": "happy" };

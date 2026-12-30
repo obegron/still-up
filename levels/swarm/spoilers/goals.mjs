@@ -115,6 +115,7 @@ IDA: Nothing! The captain wanted to see on the bridge how many are coming. That 
 YOU: So the captain sees the free seats, and nobody else does?
 
 IDA: If you say it like that...`,
+    expressions: { "IDA: Nothing!": "frustrated", "IDA: If you say": "worried" },
     goal: `There are two machines, which are one Docker swarm. Your folder is in both. Open the one in Nes with  npx still-up shell , and the one in Hamre with  npx still-up shell 2.  The swarm takes orders in Nes: docker service ls, docker service ps ferry_seats, docker service logs ferry_page.
 
 On each shore, people ask their own machine: curl http://127.0.0.1:8080. The captain asks port 8081. The program is ferry/ferry.mjs, and stack.yml says what runs where.
@@ -141,6 +142,7 @@ YOU: Would you like to tell the captain?
 IDA: No.
 
 YOU: Then we repair it.`,
+    expressions: { "IDA: So we take": "worried" },
     goal: `Everybody on both shores must see the free seats again, at port 8080, and the captain must keep port 8081, on both shores.
 
 It must stay so when a service starts again. A new container has a new address. We will start every service again, and then look.
@@ -168,6 +170,7 @@ IDA: The summer. People in Nes say that it never comes. But I live in Hamre, and
 YOU: Since when?
 
 IDA: Since we have a timetable for the whole summer. The one for the week was fine.`,
+    expressions: { "IDA: Thank you": "happy" },
     goal: `The timetable must come on both shores, all of it:  curl http://127.0.0.1:8080/timetable
 
 The two machines talk over a radio link, which belongs to the harbour. We cannot change it, and the harbour says that it works: "You can see the free seats, can't you?" Please leave it as it is, also the rule for it in the machines.`,
@@ -198,6 +201,7 @@ IDA: The seats. And the timetable.
 YOU: And in Nes?
 
 IDA: The one that knows where everything is.`,
+    expressions: { "IDA: That's all": "proud" },
     goal: `Each shore must get on alone. We take the machine in Hamre away without a warning, and look in Nes. Then it comes back, and we take away the one in Nes, and look in Hamre.
 
 - Whoever asks gets an answer within ten seconds. In the first minute, it may be an error. Nobody waits for ever.
@@ -228,3 +232,4 @@ What happened: on Tuesday, the seats got a door to the outside, and with it a se
 The timetable had another fault, much older. The radio link carries packets of 1400 bytes and throws away larger ones without a word. The free seats fit into one small packet. The summer does not. So the connection was there, the question arrived, and the answer never did.
 
 To take with you: a machine can have many addresses, and which one is right depends on who asks. Let the network say where things are, and do not write it down yourself. If small answers come and large ones do not, think of the size of the packets. Two of everything does not mean one in each place. And give every question a time limit, as whoever is gone does not say goodbye.`;
+export const endExpressions = { "IDA: It was never": "frustrated" };
