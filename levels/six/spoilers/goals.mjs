@@ -120,7 +120,11 @@ CRON, who has been here for longer than anybody: Last Thursday, 06:00:00. I have
 NOX: That is all true. I have looked.
 
 MOTH, very quietly: Then why does something blink each time?`,
-    expressions: { "NOX: That is all true": "worried" },
+    expressions: {
+      "NOX: That is all true": "worried",
+      "CRON, who has been": "proud",
+      "MOTH, very quietly": "worried",
+    },
     goal: `At six, the two offices can only reach each other by way of their new addresses. Make sure that parcels arrive then, in both directions, and not only in the first hour.
 
 The south is machine 1, and the north is machine 2:  npx still-up shell  and  npx still-up shell 2.  Both have the same folder. network.sh is Cron's, office.mjs is the program, and after a change  sh system.sh  goes on each machine where it matters. A parcel is  curl -d '{"to":"north"}' http://127.0.0.1:8050/parcel,  and  curl http://127.0.0.1:8050/status  tells what has arrived.
@@ -145,7 +149,11 @@ MOTH: Somebody has handed in 4,000. And each time, the doorman said: good evenin
 CRON: Impossible. One customer, one address. That is how it is.
 
 NOX: And one of our partners has called. Partners may bring as much as they like. The doorman has sent them home.`,
-    expressions: { "NOX: And one of our partners": "frustrated" },
+    expressions: {
+      "NOX: And one of our partners": "frustrated",
+      "MOTH: Somebody has": "worried",
+      "CRON: Impossible.": "frustrated",
+    },
     goal: `doorman.mjs must do what is written at its top. Partners may hand in as much as they like, everybody else five parcels a night, for each household: that is one address of the old kind, or a /64 of the new ones.
 
 partners.json has their networks, and is right as it is. The exchange writes the address of the sender into x-sender, in whatever way it likes: one and the same address can be written in many ways. Try it with  curl -H 'x-sender: 2001:db8::7' -d '{"to":"south"}' http://127.0.0.1:8050/parcel  : 202 is yes, and 429 is no.
@@ -174,7 +182,12 @@ CRON: Impossible! There is a wall. Nobody comes to 7001. I have built it myself,
 NOX: That is true as well. I have looked at every stone.
 
 CRON: At six, I press the button. Not a second later.`,
-    expressions: { "NOX: Where?": "shocked", "NOX: That is true as well": "worried" },
+    expressions: {
+      "NOX: Where?": "shocked", "NOX: That is true as well": "worried",
+      "MOTH: One last lamp": "worried",
+      "CRON: Impossible!": "shocked",
+      "CRON: At six": "proud",
+    },
     goal: `Before Cron presses the button, all of it must be right at the same time, on both machines:
 
 The parcels arrive by way of the new addresses alone, and the doorman does his work. From the other office, only port 7000 can be reached. 7001 to 7099 are ours: nobody else gets to the cash box, and not to anything that somebody may start there tomorrow. That goes for the old and the new addresses. On the machine itself, Nox can still read the cash box:  curl http://127.0.0.1:7001/.
@@ -204,4 +217,9 @@ MOTH: No more lamps. It is beautiful.
 What happened: the program tried the new way first, and took the old one when that did not work. It did so for each parcel, for a week, and wrote it down each time. Nobody read it, as nothing was lost. A way out that works too well hides that the front door is locked. The ping was true on Monday, and said nothing about parcels.
 
 To take with you: when you replace something, take the old one away for a moment, before you must. IPv6 is not IPv4 with longer numbers: ICMP is a part of how it works, and not only for the curious. One household has more addresses than all of IPv4, so count networks, and compare addresses as numbers and not as texts. And each kind has a wall of its own. If the one in front is perfect, look whether there is a second door.`;
-export const endExpressions = { "NOX: You have said": "frustrated", "NOX: That was not": "shocked" };
+export const endExpressions = {
+  "NOX: You have said": "frustrated", "NOX: That was not": "shocked",
+  "CRON: As I have said": "proud",
+  "CRON: Thank you.": "proud",
+  "MOTH: No more lamps": "happy",
+};

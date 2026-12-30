@@ -186,7 +186,14 @@ SIV: Then pull the plug!
 KNUT: Then they are warm as well.
 
 MOTH, very quietly: The lamps are red. I don't like the red ones.`,
-    expressions: { "NOX, on call every night": "shocked" },
+    expressions: {
+      "NOX, on call every night": "shocked",
+      "SIV, who runs": "frustrated",
+      "KNUT, who repairs": "proud",
+      "SIV: Then pull": "frustrated",
+      "KNUT: Then they": "worried",
+      "MOTH, very quietly": "worried",
+    },
     goal: `Stop it, and do not stop the shops. All cabinets must be set again as in cabinets.json, get cold, and stay like that. Whoever did it must not be able to do it again, in any of the three shops.
 
 What must go on: Nox, Siv and Knut can still set everything by way of the centre, also from home, and the frozen ones still defrost every twenty minutes, as Knut has made it.
@@ -217,7 +224,14 @@ NOX: We could throw all of it away. Then we are safe.
 SIV: That is the food of three villages. I throw away what is lost, and not a single fish more. The rules are in RULES.md.
 
 MOTH: Some of the thermometers are lying. They don't mean it.`,
-    expressions: { "NOX: We could": "worried" },
+    expressions: {
+      "NOX: We could": "worried",
+      "SIV: All the food": "worried",
+      "KNUT: Everything!": "proud",
+      "SIV: And before?": "frustrated",
+      "SIV: That is the food": "frustrated",
+      "MOTH: Some of the thermometers": "worried",
+    },
     goal: `Write lost.txt: the cabinets whose food of last night is lost, one in each line, such as vik-1, and nothing else.
 
 What was measured is in last-night.csv, what is in the cabinets is in cabinets.json, and Siv's rules are in RULES.md. There is no Python in the machine, but there is awk, and there is Node in a container:  docker run --rm -v "$PWD:/w" -w /w node:24-alpine node my.mjs. The folder is also on your own computer.`,
@@ -251,7 +265,13 @@ Call when a cabinet has been too warm for ten minutes without a break: frozen fo
 Each trouble is one call, and not one every minute. If it was over and comes again, that is a new one. If the telephone is engaged (any answer but 200), try again a minute later.
 
 A minute is a second here. We try your alarm.mjs in shops of our own, for a bit more than an hour of theirs. In yours,  docker logs alarm  is its book, and  docker logs phone  is what Siv hears.`,
-    expressions: { "NOX: In three years": "frustrated" },
+    expressions: {
+      "NOX: In three years": "frustrated",
+      "SIV: One question": "frustrated",
+      "KNUT: There is an alarm": "proud",
+      "KNUT: That is how good": "proud",
+      "SIV: All is WELL?": "shocked",
+    },
     hints: [
       "Read the one line that decides whether Siv is called, and put in the numbers of that night: what was set, and what was measured? The alarm compares with something that the others could change.",
       "What does the centre say about a shop that does not answer? Look at centre.mjs. Then think about what  for (const c of \"does not answer\")  does in alarm.mjs. It is no error, and that is the problem.",
@@ -275,7 +295,13 @@ NOX: And there is something else. Yesterday, the centre was away for a minute, a
 KNUT: They waited for the centre.
 
 SIV: They WAITED?`,
-    expressions: { "NOX: The doors are closed": "worried" },
+    expressions: {
+      "NOX: The doors are closed": "worried",
+      "KNUT: A freezer": "proud",
+      "SIV: I have a dog": "proud",
+      "KNUT: They waited": "worried",
+      "SIV: They WAITED?": "shocked",
+    },
     goal: `controller.mjs must not do everything that it is told, no matter who asks: somebody with the right key, the timetable, or the centre itself.
 
 Frozen food may be set from -25 to -18, and chilled food from 0 to 5, both ends included. Everything else is refused: an error for whoever asks (400), and the cabinet stays as it was, and goes on cooling. Nothing is defrosted more often than every ten minutes, whatever the timetable says.
@@ -311,4 +337,9 @@ What happened: somebody used the ways that were made for repairs, and that nobod
 Something like this has really happened, in the autumn of 2026: in France, and then in Sweden and other countries, freezers in many supermarkets got warm in the middle of the night, some of them up to fifty degrees, it was reported, and a lot of food had to be thrown away. In France, they are said to have been told to defrost, and one shop in Sweden wrote that its freezers had been set to fifty. The shops here, the people and the ways in are invented.
 
 To take with you: before you clean up, look at every way that was used, or you will do it again tomorrow. After an attack, neither "all is fine" nor "throw it all away" is an answer: decide by what was measured, and when you do not know, say so. An alarm must not ask the one that it watches what is normal, and its silence is only good news if it would also ring when it knows nothing. And a machine that can do harm needs limits of its own, close to the thing itself. It must keep them against everybody, also against its own boss, and do its work when the boss is away.`;
-export const endExpressions = { "NOX: What is on page": "worried" };
+export const endExpressions = {
+  "NOX: What is on page": "worried",
+  "SIV: Fresh fish": "happy",
+  "KNUT: I have written": "worried",
+  "MOTH: Blue, blue": "happy",
+};
