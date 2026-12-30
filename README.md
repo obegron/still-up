@@ -10,6 +10,7 @@ logs. Look around, find the cause, repair it, and let the game check your work.
 npx still-up              # the levels, and where you are
 npx still-up start        # begin the story, or play any level by its name
 npx still-up shell        # look around in the machine
+npx still-up run "uptime" # only one command, also for scripts and agents
 npx still-up hint         # a small hint, then a bigger one
 npx still-up check        # is it right?
 npx still-up reset        # everything back to the beginning
@@ -63,7 +64,9 @@ Side jobs are hard, belong to no story, and can be played in any order:
 | `firewall` | The wall with holes | 5 of 5 | 2 to 3 hours |
 | `breakin` | Somebody was in the flower shop | 5 of 5 | 2 to 3 hours |
 
-The folders named `spoilers` have the answers. Play first, read later.
+The folders named `spoilers` have the answers. Play first, read later. That goes for agents, too: everything that you need can be found
+in the machine. `npx still-up task` is the task, `npx still-up run "COMMAND"` looks and repairs, and `npx still-up check` says 0 when
+it is right and 1 when it is not yet.
 
 All companies, people, customers and keys in the game are made up. The keys are public: never use them for anything else.
 

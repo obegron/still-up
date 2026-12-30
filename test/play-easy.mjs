@@ -1,6 +1,8 @@
 // SPOILERS for the levels hello, full and update
 export async function hello(p) {
   await p.expect("start without a name begins the story", ["start", "--dir", p.dir], 0, /1 of 2: The website is gone.*INGRID/);
+  await p.expect("run gives only what the command says", ["run", "pwd; docker ps -a --format '{{.Names}}'"], 0, /^\/mnt\/host www $/);
+  await p.expect("run gives the exit code", ["run", "exit", "7"], 7, /^$/); await p.expect("run without a command", ["run"], 1, /Run what\?/); await p.expect("run in a machine that is not there", ["run", "2", "ls"], 1, /only one machine: npx still-up run "docker ps"/);
   await p.expect("it is down", ["check"], 1, /does not answer/);
   await p.sh("docker start www; sleep 2");
   await p.expect("up again", ["check"], 0, /Right! The website is back.*2 of 2: And tonight/);

@@ -1,5 +1,6 @@
 // SPOILERS for level swarm
 import fs from "node:fs";
+import { failed } from "./player.mjs";
 
 const good = name => fs.readFileSync(new URL(`../levels/swarm/spoilers/good/${name}`, import.meta.url), "utf8");
 const FOUND = "bookings asks seats at an address of the network ingress\n";
@@ -12,6 +13,8 @@ const noDirectory = p => p.write("stack.yml", p.read("stack.yml").replace(/  dir
 
 export async function right(p) {   // one fault after the other
   await p.expect("start", ["start", "swarm", "--dir", p.dir], 0, /1 of 4: No seats/);
+  const names = [await p.game("run", "hostname"), await p.game("run", "2", "hostname")].map(r => r.out.trim()); if (!names.every(Boolean) || names[0] === names[1]) failed(`run 2 is not in another machine: ${names}`);
+  await p.expect("no third machine", ["run", "3", "hostname"], 1, /machines 1 to 2.*run 2/);
   await p.expect("no file", ["check"], 1, /no file found\.txt/);
   p.write("found.txt", FOUND.replace("ingress", "ferry_inside")); await p.expect("wrong network", ["check"], 1, /not one of the network ferry_inside/);
   p.write("found.txt", FOUND); await p.expect("found", ["check"], 0, /two doors.*2 of 4/);

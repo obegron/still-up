@@ -17,7 +17,7 @@ export async function right(p) {   // one after the other, as the hints say
   await out(p, { "office.mjs": change(good("office.mjs"), ["times % ENOUGH === 0", "times >= ENOUGH"]) }); await p.expect("memory", ["check"], 0, /Which robot\?.*3 of 4/);
   await p.expect("too busy", ["check"], 1, /did not get them into his head/);
   await out(p, { "office.mjs": good("office.mjs"), "jit.mjs": good("jit.mjs"), "system.sh": good("system.sh") }); await p.expect("busy", ["check"], 0, /good under pressure.*4 of 4/);
-  await p.expect("all", ["check"], 0, /Level solved/);
+  await p.expect("all, and it tells how far it is", ["check"], 0, /Correcting 25 texts while he learns.*Correcting number 42.*The robot reads.*Everybody has asked 5 times.*Level solved/);
 }
 // The name has the time of the last correction. He keeps his notes, but Redis forgets; and each job is in the line only once
 export async function other(p) {
