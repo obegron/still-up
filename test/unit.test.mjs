@@ -21,6 +21,7 @@ import * as handover from "../levels/handover/spoilers/goals.mjs";
 import * as handoverWorld from "../levels/handover/spoilers/world.mjs";
 import * as six from "../levels/six/spoilers/goals.mjs";
 import * as sixWorld from "../levels/six/spoilers/world.mjs";
+import * as fifty from "../levels/fifty/spoilers/world.mjs";
 import { dice } from "../lib/dice.mjs";
 import * as swarm from "../levels/swarm/spoilers/goals.mjs";
 import * as jit from "../levels/jit/spoilers/goals.mjs";
@@ -280,6 +281,18 @@ test("six: all spellings are the same address, and only the right doorman is rig
     const dir = path.join(temp(t), "files"); six.make(dir, seed); const cases = six.customers(seed, dice(seed + 1000));
     const judge = async file => { const to = path.join(dir, `test-${file.split("/")[0]}.mjs`); fs.copyFileSync(new URL(file, folder), to); const { may } = await import(pathToFileURL(to).href); return cases.filter(c => c.senders.map(may).filter(Boolean).length !== c.may).length; };
     assert.equal(await judge("spoilers/good/doorman.mjs"), 0, `night ${seed}`); assert.ok(await judge("files/doorman.mjs") >= 4, `night ${seed}`);
+  }
+});
+
+test("fifty: whoever follows the rules finds the lost food in every night", () => {
+  for (let seed = 1; seed <= 200; seed++) {
+    const { csv, lost } = fifty.lastNight(seed), rows = csv.trim().split("\n").slice(1).map(l => l.split(";")), minute = t => ((Number(t.slice(0, 2)) + 2) % 24) * 60 + Number(t.slice(3));
+    const found = fifty.cabinets(seed).filter(c => {
+      const mine = rows.filter(r => r[1] === c.id), [above, minutes] = c.kind === "frozen" ? [-15, 60] : [8, 120]; let still = 1, silent = false, warm = 0;
+      mine.forEach(([time, , , said], i) => { const [n, unit] = said.split(" "), t = unit === "F" ? (n - 32) * 5 / 9 : Number(n); if (t > above) warm += 5; if (!i) return; still = said === mine[i - 1][3] ? still + 1 : 1; if (still > 12 || minute(time) - minute(mine[i - 1][0]) >= 60) silent = true; });
+      return warm > minutes || silent;
+    }).map(c => c.id);
+    assert.deepEqual(found, lost, `night ${seed}`); const { ways, open, timetable } = fifty.night(seed); assert.equal(new Set(ways).size, 2); assert.ok(!open || open !== timetable);
   }
 });
 
