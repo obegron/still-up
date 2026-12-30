@@ -124,6 +124,12 @@ NOX, on call every night: The page says that we are closed. It is ten past two.
 PIP: Ah, that one! It's in there. It works every time. I must go, my context is full. Good night!
 
 NOX: 36 people have a number, and no pancakes. The rules are in RULES.md. Those are mine.`,
+    expressions: {
+      "PIP, the last shift": "proud",
+      "NOX, on call every night": "worried",
+      "PIP: Ah, that one!": "happy",
+      "NOX: 36 people": "frustrated",
+    },
     goal: `Midnight Pancakes must take orders again, and everybody who has a number must be served as RULES.md says. Nobody is forgotten, and nobody gets it twice.
 
 The page is at  curl http://127.0.0.1:8040/  in the machine. A new order is  curl -d '{"name":"Ida","what":"with lemon","many":2}' http://127.0.0.1:8040/order. After a change in the files:  sh system.sh.
@@ -145,6 +151,11 @@ NOX: But one of the things that Pip was sure of would have cost us 36 customers.
 ECHO, just arrived: One of the things that Pip was sure of would have cost us 36 customers!
 
 NOX: Exactly. There are eight sentences about last night in HANDOVER.md. Some are true. He writes all of them in the same tone.`,
+    expressions: {
+      "NOX: Now it is quiet": "happy",
+      "NOX: But one of the things": "frustrated",
+      "ECHO, just arrived": "shocked",
+    },
     goal: `Find out which of the eight sentences under "Last night" are true. All that you need is in the folder last-night, one line for each thing that happened. The night is from 22 to 6, so that 23 comes before 1.
 
 Write the file checked.txt, with one line for each sentence, such as  3 true  or  3 false.
@@ -169,6 +180,11 @@ ECHO: Echo has the next nights, alone!
 NOX: Echo does exactly what is written. Not less, and not more. Echo does not look whether it makes sense. So write something that makes sense in every night.
 
 ECHO: In every night!`,
+    expressions: {
+      "NOX: You go at six": "happy",
+      "ECHO: Echo has the next nights": "proud",
+      "ECHO: In every night!": "happy",
+    },
     goal: `Write runbook.sh. Echo runs it once in each night, with  sh runbook.sh  in this folder, whether something is broken or not. You may also change the programs, if you want Echo to have less to do.
 
 There are nights with orders that nobody can read, sometimes several. There are nights with a power cut in the kitchen: the cooks are gone in the middle of the work, and Docker starts them again. There are nights with both. And there are nights on which all is well, and only very many customers come.
@@ -195,3 +211,4 @@ PIP: I knew it!
 What happened: Pip has not lied. He has done something that made the page open again, and has not looked at what became of the customers. He has compared two numbers of lines, and concluded that the lines are the same. He was there, and he was sure, and neither of them is a proof.
 
 To take with you: what you get from others, a person, an agent or a page of notes, is a claim, and it can be tested. The tone does not tell which one is true. If a remedy helps at once, ask what it has cost, and who paid. Before you take something away from somebody, be sure that they are gone. And what you leave behind will be followed by somebody who does not know what you knew. So write it in such a way that it does no harm on a day on which it is not needed.`;
+export const endExpressions = { "PIP: I am back!": "happy", "PIP: I knew it!": "proud" };
