@@ -28,7 +28,6 @@ each with a person of its own: Terry Two-Bits and Mr. Jit.
 `lib/game.mjs` is the game and prints nothing. `lib/cli.mjs` shows it in a terminal, and `lib/web.mjs` with `lib/page/` on a page, with
 the task beside a terminal (`--web`, `--app`). Both can be open together: the state is in a file, and one of them at a time changes the
 machine. The page is only for this computer, has a secret key in its address, and is never told a hint or a task before its time.
-`lib/terminal.mjs` gives the page a real terminal by way of `tinydock exec`, until tinydock has `openTerminal()`.
 
 ## Night shift
 
