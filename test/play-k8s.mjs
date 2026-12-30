@@ -44,7 +44,7 @@ export async function wrong(p) {   // half repairs
   p.write("site/site.mjs", old.replace(LOCK, '    const l = (req.headers["accept-language"] ?? "none").split(",")[0]; const n = Number(await redis("HGET", "languages", l)) || 0; await sleep(20); await redis("HSET", "languages", l, n + 1);\n'));
   await out(p); await p.expect("some are forgotten", ["check"], 1, /there are \d+ more than before/);
   p.write("site/site.mjs", good("site.mjs")); await out(p); await p.expect("second", ["check"], 0, /4 of 5/);
-  p.write("cinema.yaml", good("cinema.yaml").replace(/ {10}lifecycle.*\n/, "")); await out(p); await p.expect("leaves too early", ["check"], 1, /During the release, \d of \d+ visitors got/);
+  p.write("cinema.yaml", good("cinema.yaml").replace(/ {10}lifecycle.*\n/, "")); await out(p); await p.expect("leaves too early", ["check"], 1, /During the release, \d+ of \d+ visitors got/);
   p.write("cinema.yaml", good("cinema.yaml").replace(/# Move one after[^]*/, "")); await p.sh("kubectl delete pdb redis"); await out(p); await p.expect("release", ["check"], 0, /5 of 5/);
   p.write("site/site.mjs", good("site.mjs").replace(".catch(error => { console.log(error.message); return null; })", "")); await out(p);
   await p.expect("the numbers more important than the films", ["check"], 1, /While vm\d was taken out, .* got: (an error|turned away)/);

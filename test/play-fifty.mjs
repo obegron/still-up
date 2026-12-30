@@ -30,7 +30,7 @@ export async function right(p) {   // one after the other
   lost(p, all.map(c => c.id)); await p.expect("all of it away", ["check"], 1, /^(?![^]*somebody buys)[^]*throws food away that is still good/);
   p.write("lost.txt", "\n"); await p.expect("nothing away", ["check"], 1, /^(?![^]*throws food)[^]*somebody buys food that is lost/);
   lost(p, list); await p.expect("food", ["check"], 0, /3 of 4/);
-  await p.expect("the old alarm", ["check"], 1, /was not called/); p.write("alarm.mjs", goodAlarm); await p.sh("sh system.sh"); await p.expect("alarm", ["check"], 0, /for a good reason.*4 of 4/);
+  await p.expect("the old alarm", ["check"], 1, /was not called|the telephone rang \d+ times/); p.write("alarm.mjs", goodAlarm); await p.sh("sh system.sh"); await p.expect("alarm", ["check"], 0, /for a good reason.*4 of 4/);
   await p.expect("the old controller", ["check"], 1, /the centre is away, and so the shop does not cool at all/);
   p.write("controller.mjs", good); await p.sh("sh system.sh"); await p.expect("sturdy", ["check"], 0, /The freezer has looked at them.*Level solved/);
 }

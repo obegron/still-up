@@ -30,7 +30,7 @@ export async function right(p) {
   p.edit(COMMON, ["~CN=(?<cn>[a-z-]+)    $cn;", '"~^CN=(?<cn>acme-logistics|fjord-freight|lumen-support),O=\\k<cn>$" $cn;']);
   p.edit(PARTNER, ["location / {", 'if ($partner = "-") { return 403; }\n  location / {']);
   await p.sh(reload);
-  await p.expect("solved", ["check"], 0, /Right! Only the partners.*not one failed call.*Level solved.*Hints: 1\. Failed calls: 0/);
+  await p.expect("solved", ["check"], 0, /Right! Only the partners.*not one failed call.*Level solved.*1 hint, 0 failed calls/);
   await p.expect("after the end", ["check"], 0, /solved this level already/);
   await p.expect("reset", ["reset"], 0, /changed files are kept in.*1 of 4/);
   if (/set \$to/.test(p.read(WWW)) || fs.existsSync(p.file("taken.txt")) || fs.existsSync(p.file("certs/printer.crt"))) { failed("reset left files"); }

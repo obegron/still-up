@@ -8,6 +8,15 @@ const at = name => fileURLToPath(new URL(name, import.meta.url)), folder = name 
 export const OLD = { shop: folder("../files/shop"), test: folder("../files/test") }, GOOD = { shop: folder("good/shop"), test: folder("good/test") };
 const TOOLS = Object.fromEntries(["around.mjs", "others.mjs"].map(name => [name, fs.readFileSync(at(`../files/${name}`), "utf8")]));
 
+// The old tests. On a slow computer, a second is not enough for other customers: here, the test for the coupon waits until each of them has
+// ordered three more times
+const PATIENT = { ...OLD.test, "coupon.test.mjs": OLD.test["coupon.test.mjs"].replace("  await sleep(1000);\n", `  await sleep(1000);
+  if (process.env.OTHERS) for (const who of ["other-1", "other-2"]) {
+    const newest = async () => Math.max(0, ...(await call("GET", "/orders?customer=" + who)).body.map(o => o.id));
+    for (let i = 0, more = 0, last = await newest(); i < 300 && more < 3; i++) { await sleep(100); const id = await newest(); if (id > last) { more++; last = id; } }
+  }
+`) };
+
 // The good shop, with one fault in it
 const change = (...pairs) => { let api = GOOD.shop["api.mjs"]; for (const [from, to] of pairs) { if (api.split(from).length !== 2) throw new Error(`the good shop has no ${from}`); api = api.replace(from, () => to); } return { ...GOOD.shop, "api.mjs": api }; };
 const COUNT = `if (coupon && !db.prepare("update coupons set left_over = left_over - 1 where code = ? and left_over > 0").run(coupon).changes) throw new Error("this coupon is used up");`;
@@ -72,7 +81,7 @@ export function lines(dir) {
 }
 async function onPurpose(vm, dir) {
   const { wrong, said } = lines(dir); if (wrong.length) return wrong;
-  const all = Object.entries(said), answers = await runAll(vm, all.flatMap(([name, { around }]) => [OLD, GOOD].map(files => ({ ...files, name, around, how: FAST }))));
+  const all = Object.entries(said), answers = await runAll(vm, all.flatMap(([name, { around }]) => [{ shop: OLD.shop, test: PATIENT }, GOOD].map(files => ({ ...files, name, around, how: FAST }))));
   all.forEach(([name, { around }], i) => {
     const long = [answers[2 * i], answers[2 * i + 1]].some(answer => answer.long);
     if (long) wrong.push(`${name}: with ${around}, we waited for five minutes, and then we stopped it.`);

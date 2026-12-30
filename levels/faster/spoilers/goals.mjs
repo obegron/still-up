@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const original = name => fs.readFileSync(fileURLToPath(new URL(`../files/${name}`, import.meta.url)), "utf8");
 // The town: a network namespace with a cable to the server. In it are the spectators, and the chess federation
-const FEDERATION = `import asyncio, json, time
+const FEDERATION = `import asyncio, json, socket, time
 seen = {}   # who has said something, and when
 class Boards(asyncio.DatagramProtocol):
     def connection_made(self, transport): self.transport = transport
@@ -17,7 +17,8 @@ async def ask(reader, writer):
         if time.monotonic() - last < 8: count[name] = count.get(name, 0) + 1
     writer.write((json.dumps(count) + "\\n").encode()); await writer.drain(); writer.close()
 async def main():
-    await asyncio.get_running_loop().create_datagram_endpoint(Boards, local_addr=("0.0.0.0", 8000)); await asyncio.start_server(ask, "0.0.0.0", 8001); await asyncio.sleep(1e9)
+    line = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); line.setsockopt(socket.SOL_SOCKET, 33, 1 << 22)   # SO_RCVBUFFORCE: the usual buffer has room for 237 boards, and all 350 can speak in the same moment
+    line.bind(("0.0.0.0", 8000)); line.setblocking(False); await asyncio.get_running_loop().create_datagram_endpoint(Boards, sock=line); await asyncio.start_server(ask, "0.0.0.0", 8001); await asyncio.sleep(1e9)
 asyncio.run(main())
 `;
 export async function prepare(vm) {
