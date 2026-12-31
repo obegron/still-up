@@ -304,7 +304,7 @@ SIV: They WAITED?`,
     },
     goal: `controller.mjs must not do everything that it is told, no matter who asks: somebody with the right key, the timetable, or the centre itself.
 
-Frozen food may be set from -25 to -18, and chilled food from 0 to 5, both ends included. Everything else is refused: an error for whoever asks (400), and the cabinet stays as it was, and goes on cooling. Nothing is defrosted more often than every ten minutes, whatever the timetable says.
+Frozen food may be set from -25 to -18, and chilled food from 0 to 5, both ends included. Everything else is refused: the cabinet stays as it was, and goes on cooling. Whoever asks over the network gets an error (400). The timetable and the centre's settings have nobody to tell, so there the cabinet alone shows it. Nothing is defrosted more often than every ten minutes, whatever the timetable says.
 
 A shop must also cool when it starts and the centre is not there: with the numbers from cabinets.json, and it answers at its port 8000. It asks the centre again at least every ten minutes (ten seconds for us) until it answers, and then takes from it what makes sense.
 
