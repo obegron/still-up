@@ -1,12 +1,12 @@
 // SPOILERS. The story, the hints and the checks of level office. Play it first.
-const PUBLIC = "203.0.113.1", retry = "--retry 5 --retry-delay 1 --retry-all-errors";
+const PUBLIC = "203.0.113.1";
 
 export const ready = async vm => (await vm.exec("for i in $(seq 60); do wget -qO- -T 2 http://127.0.0.1/ >/dev/null 2>&1 && exit 0; sleep 0.5; done; exit 1")).code === 0;
 
 // What a stranger gets, and what we get in the machine itself
 async function ask(vm) {
-  const outside = (port, more = "") => vm.exec(`docker run --rm --network internet --entrypoint curl nginx:alpine -s -m 5 ${more} http://${PUBLIC}:${port}/`);
-  const [website, office, inside, insideOffice] = [await outside(80, retry), await outside(4000), await vm.exec("wget -qO- -T 5 http://127.0.0.1/"), await vm.exec("wget -qO- -T 5 http://127.0.0.1:4000/")];
+  const outside = (port, waits = "") => vm.exec("docker run --rm -i --network internet --entrypoint sh nginx:alpine", { input: `${vm.PATIENTLY}\n${waits} curl -s -m 5 -w '\n#### code %{http_code}\n' http://${PUBLIC}:${port}/\n` });
+  const [website, office, inside, insideOffice] = [await outside(80, "patiently 5"), await outside(4000), await vm.exec("wget -qO- -T 5 http://127.0.0.1/"), await vm.exec("wget -qO- -T 5 http://127.0.0.1:4000/")];
   return { website: website.out.includes("on its way"), office: /Office/.test(office.out), inside: inside.out.includes("on its way"), insideOffice: /Office/.test(insideOffice.out) };
 }
 

@@ -185,11 +185,11 @@ ECHO: In every night!`,
       "ECHO: Echo has the next nights": "proud",
       "ECHO: In every night!": "happy",
     },
-    goal: `Write runbook.sh. Echo runs it once in each night, with  sh runbook.sh  in this folder, whether something is broken or not. You may also change the programs, if you want Echo to have less to do.
+    goal: `Write runbook.sh. Echo runs it once in each night, with  sh runbook.sh  in this folder, when the orders are in and whatever goes wrong has gone wrong, and also when nothing is broken. It must come to an end: Echo waits for three minutes. You may also change the programs, if you want Echo to have less to do.
 
 There are nights with orders that nobody can read, sometimes several. There are nights with a power cut in the kitchen: the cooks are gone in the middle of the work, and Docker starts them again. There are nights with both. And there are nights on which all is well, and only very many customers come.
 
-Afterwards, RULES.md must be true for every order, and new customers must be able to order. We play five nights.`,
+Afterwards, RULES.md must be true for every order, and new customers must be able to order. We play five nights. If you want to try a power cut yourself:  kill -9 $(docker inspect -f '{{.State.Pid}}' kitchen-1).  With docker kill, Docker would not start the cook again, as somebody has asked for that.`,
     hints: [
       "What would happen if Echo followed Pip's advice on a night on which all is well? Try it: order 25 times, and  DEL stove  while a cook works. Then count.",
       "Something that is only right in one situation needs a question before it: is it so? Or it must be harmless when it is not so. A cook who is asked to go with  docker stop  finishes the work and frees the stove. When no cook is there at all, who can still be at the stove?",

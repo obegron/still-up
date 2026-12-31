@@ -1,5 +1,6 @@
 // SPOILERS for level k8s
 import fs from "node:fs";
+import { failed } from "./player.mjs";
 
 const good = name => fs.readFileSync(new URL(`../levels/k8s/spoilers/good/${name}`, import.meta.url), "utf8");
 const begin = async p => { await p.expect("start", ["start", "k8s", "--dir", p.dir], 0, /1 of 5: The doors open at seven/); await p.sh("kubectl rollout undo deployment/site"); await p.expect("back", ["check"], 0, /The films are back.*2 of 5/); };
@@ -34,7 +35,10 @@ export async function other(p) {
   p.edit("cinema.yaml", V2, inSite("          readinessProbe: { tcpSocket: { port: 8000 }, periodSeconds: 3, timeoutSeconds: 10 }\n"),
     ["  replicas: 2\n", "  replicas: 2\n  strategy: { rollingUpdate: { maxUnavailable: 0 } }\n"], ["metadata: { name: redis }\nspec:\n  minAvailable: 1\n  selector: { matchLabels: { app: redis } }", "metadata: { name: site }\nspec:\n  minAvailable: 1\n  selector: { matchLabels: { part: site } }"]);
   await p.sh("kubectl delete pdb redis; kubectl exec deployment/redis -- redis-cli DEL languages:lock"); await out(p);
-  await p.expect("second", ["check"], 0, /4 of 5/); await p.expect("release", ["check"], 0, /5 of 5/); await p.expect("drain", ["check"], 0, /Level solved/);
+  await p.expect("second", ["check"], 0, /4 of 5/);
+  await p.sh("kill -9 $(docker inspect -f '{{.State.Pid}}' k3s-server)");   // as when the computer is too busy: it must come back by itself
+  const { out: back } = await p.sh("for i in $(seq 90); do sleep 2; kubectl get --raw /readyz >/dev/null 2>&1 && echo back && break; done"); if (!back.includes("back")) failed("k8s-other: Kubernetes did not come back");
+  await p.expect("release", ["check"], 0, /5 of 5/); await p.expect("drain", ["check"], 0, /Level solved/);
 }
 export async function wrong(p) {   // half repairs
   await begin(p); p.edit("cinema.yaml", SELECTOR); await p.sh("sh system.sh"); await p.expect("refused", ["check"], 0, /3 of 5/);

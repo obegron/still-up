@@ -77,7 +77,7 @@ commands is not enough. `npx still-up result` gives you something to show afterw
 
 The folders named `spoilers` have the answers. Play first, read later. That goes for agents, too: everything that you need can be found
 in the machine. `npx still-up task` is the task, `npx still-up run "COMMAND"` looks and repairs, and `npx still-up check` says 0 when
-it is right and 1 when it is not yet.
+it is right and 1 when it is not yet. With `npx --silent still-up`, npm adds no lines of its own.
 
 All companies, people, customers and keys in the game are made up. The keys are public: never use them for anything else.
 

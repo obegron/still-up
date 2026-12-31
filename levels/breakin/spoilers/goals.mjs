@@ -7,7 +7,6 @@ import { gunzipSync } from "node:zlib";
 import { list } from "../../../lib/files.mjs";
 
 const here = name => fileURLToPath(new URL(name, import.meta.url));
-const PATIENT = "--retry 20 --retry-delay 1 --retry-all-errors";   // the shop needs some seconds to start
 const unpack = name => gunzipSync(fs.readFileSync(here(name)));
 const HEADER = "X-Metrics: tulip-1637", KEY = "7b2445a4407142d1";   // the header that opens, and what metrics.py has of it
 const FIRST = 42954, THEIRS = [42939, 42941, 42942, FIRST, 42955, 42956, 42958, 42959, 44457, 46007];
@@ -71,7 +70,7 @@ async function shop(vm) {
   let lost = 0;
   for (const [, ...o] of log.matchAll(/^order (\d+) (\d+) (\d+)$/gm)) { const key = o.join("|"), n = there.get(key) ?? 0; if (n) there.set(key, n - 1); else lost++; }
   if (lost) wrong.push(`${lost} customers got a "thank you" today, and their order is not in the database. ${again}`);
-  const [home, hello] = await vm.web([`${PATIENT} http://127.0.0.1:8300/`, "http://127.0.0.1:8300/hello"]);
+  const [home, hello] = await vm.web([`${vm.patientFor(20)}http://127.0.0.1:8300/`, "http://127.0.0.1:8300/hello"]);
   if (home.code !== "200" || !home.body.includes("Tulips")) wrong.push("The shop does not show its flowers at port 8300.");
   else if (!home.body.includes("#f6fff6") || !home.body.includes("#a33")) wrong.push("Tomas says that the shop has lost its colours: they are from the themes summer and winter.");
   if (!hello.body.includes("second shop")) wrong.push("Tomas says that the page /hello is gone. That one is his.");
@@ -91,7 +90,7 @@ const RESTART = "for c in $(docker ps -q --filter publish=8300); do docker resta
 async function backAgain(vm) {
   const wrong = new Set();
   const list_ = async when => {
-    const [page] = await vm.web([`${PATIENT} -H '${HEADER}' http://127.0.0.1:8300/`]);
+    const [page] = await vm.web([`${vm.patientFor(20)}-H '${HEADER}' http://127.0.0.1:8300/`]);
     if (page.body.includes("@mail.example")) wrong.add(`${when}, the intruder came by, and got the names and streets of all customers, as before.`);
   };
   // For a while, there is somebody at the address to which the toy sends
@@ -139,7 +138,7 @@ async function breakIn(vm) {
   const send = name => `--path-as-is --data-binary '${toy}' 'http://127.0.0.1:8300/review-picture?name=${name}'`, wrong = [];
   try {
     await vm.web([...names.map(send), "http://127.0.0.1:8300/"]); await vm.exec("sleep 12");
-    const [ran] = await vm.web([`${PATIENT} http://127.0.0.1:8300/still-up-check`]);
+    const [ran] = await vm.web([`${vm.patientFor(20)}http://127.0.0.1:8300/still-up-check`]);
     const files = (await vm.exec(`for c in $(docker ps -q); do docker exec $c find / -path /proc -prune -o -name '${TOY}*' -print 2>/dev/null; done; true`)).out.split("\n").filter(f => f && !f.includes("/pictures/"));
     if (ran.body.includes("it runs")) wrong.push("We played the intruder. After a few seconds, the shop ran a program of ours. It would have run any other.");
     else if (files.length) wrong.push("We played the intruder. The shop did not run our program, but we could write a file in a place where no visitor should write.");

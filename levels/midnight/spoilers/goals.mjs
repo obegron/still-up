@@ -12,8 +12,8 @@ export const prepare = vm => vm.mustExec("for i in 1 2 3; do timeout 60 apk add 
 // The website, as somebody sees it who comes for the first time. Has its own CA file: the player's could be changed.
 async function visit(vm) {
   const ca = fs.readFileSync(path.join(files, "ca/ca.crt"), "utf8");
-  const { out } = await vm.exec("docker run --rm -i --network internet --entrypoint sh nginx:alpine", { input: `cat > /ca <<'END'\n${ca}END\n
-curl -sS -m 20 --retry 3 --retry-delay 1 --retry-connrefused --cacert /ca --resolve www.nordlys.test:443:203.0.113.10 https://www.nordlys.test/ 2>&1` });
+  const { out } = await vm.exec("docker run --rm -i --network internet --entrypoint sh nginx:alpine", { input: `${vm.PATIENTLY}\ncat > /ca <<'END'\n${ca}END\n
+patiently 3 curl -sS -m 20 -w '\\n#### code %{http_code}\\n' --cacert /ca --resolve www.nordlys.test:443:203.0.113.10 https://www.nordlys.test/ 2>&1` });
   return out.includes("<h1>Nordlys Parcels</h1>") ? undefined : (/curl: \(\d+\) (.*)/.exec(out)?.[1] ?? "no website at all");
 }
 const failed = async vm => ((await vm.exec("docker logs customers 2>&1")).out.match(/^\S+ \S+ failed:/gm) ?? []).length;

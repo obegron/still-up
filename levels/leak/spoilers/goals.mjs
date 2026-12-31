@@ -65,7 +65,7 @@ async function shop(vm) {
   await putBack(vm);
   const wrong = [];
   if (!alive(await born(vm))) return ["The container api does not run. `sh system.sh api` starts it."];
-  const [first] = await vm.web([`--retry 8 --retry-delay 1 --retry-all-errors ${SHOP}/article/7`]);
+  const [first] = await vm.web([`${vm.patientFor(20)}${SHOP}/article/7`]);
   if (first.code !== "200") return [`The shop does not show article 7: ${SHOP}/article/7 gives ${first.code === "000" ? "no answer" : first.code}. \`sh system.sh api\` starts it again.`];
   const [cheap, dear, letter] = await vm.web(["max=20", "max=60", "max=60&newsletter=5"].map(end => `'${SHOP}/search?q=lamp+12&${end}'`));
   if (list(first)?.[0]?.[1] !== "lamp 7") wrong.push("The answer for /article/7 is not lamp 7 any more. The answers must look as before.");
@@ -122,7 +122,7 @@ async function baskets(vm) {
   await vm.web([7, 7, 9].map(n => `'${SHOP}/basket?user=${me}&add=${n}'`));
   await vm.web([`-Z --parallel-immediate '${SHOP}/basket?user=${me}-family&add=[101-112]'`]);
   const look = async when => {
-    const [mine, family] = (await vm.web([`--retry 20 --retry-delay 1 --retry-all-errors ${basket(me)}`, basket(`${me}-family`)])).map(list);
+    const [mine, family] = (await vm.web([`${vm.patientFor(20)}${basket(me)}`, basket(`${me}-family`)])).map(list);
     if (mine?.join() !== "7,7,9") wrong.push(`${when}: we had put the articles 7, 7 and 9 into a basket. In it is now: ${mine ? mine.join(", ") || "nothing" : "no list, but an error"}.`);
     else if (family?.slice().sort((a, b) => a - b).join() !== adds.join()) wrong.push(`${when}: a family shares one basket, and put 12 articles into it at the same moment. In it are now: ${family?.length ?? "none, but an error"}.`);
     return !wrong.length;
@@ -169,11 +169,11 @@ async function warnings(vm, dir) {
   await alone(vm, async () => {
     await vm.exec(`docker stop -t 3 api; docker rename api ${YOURS}`);
     try {
-      await vm.mustExec(OLD); await vm.web([`--retry 20 --retry-delay 1 --retry-all-errors ${SHOP}/article/7`]);
+      await vm.mustExec(OLD); await vm.web([`${vm.patientFor(20)}${SHOP}/article/7`]);
       await send(vm, ["/article/lamp-[1-4]"]); await vm.exec(`${LOAD} --rate 24/m '${SHOP}/article/lamp-[5-200]'`);
       judge("We put the old program back, and only old links came, one every few seconds. Half an hour of the shop later, no connection would have been free.", await forecast(vm), ["connections"]);
       if (wrong.length) return;
-      await vm.exec("docker rm -f still-up-load; docker restart -t 1 api"); await vm.web([`--retry 20 --retry-delay 1 --retry-all-errors ${SHOP}/article/7`]);
+      await vm.exec("docker rm -f still-up-load; docker restart -t 1 api"); await vm.web([`${vm.patientFor(20)}${SHOP}/article/7`]);
       await send(vm, ["/search?q=lamp+1&max=90&newsletter=[1-400]&from=$x"]); await vm.exec(`${LOAD} --rate 12/s '${SHOP}/search?q=lamp+1&max=90&newsletter=[401-9999]'`);
       judge("We put the old program back, and only readers of the newsletter came. Within an hour or two of the shop, both its log and its memory would have been full.", await forecast(vm), ["log", "memory"]);
     } finally { await putBack(vm); }

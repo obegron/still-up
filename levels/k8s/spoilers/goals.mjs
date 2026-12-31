@@ -6,7 +6,7 @@ const each = (vm, command, options) => Promise.all(BOTH.map(on => vm.exec(comman
 export const prepare = vm => vm.podImages(["node:24-alpine", "redis:7-alpine"]);
 
 // Visitors, four at a time: what does each of them get?
-async function ask(vm, times, { on = 1, limit = 20, path = "/" } = {}) {
+async function ask(vm, times, { on = 1, limit = 40, path = "/" } = {}) {
   const { out } = await vm.exec(`d=$(mktemp -d); for i in $(seq ${times}); do curl -s -m ${limit} -w '\\n#### %{http_code} %{exitcode}\\n' '${URL}${path}' >$d/$i & [ $((i % 4)) = 0 ] && wait; done; wait; for i in $(seq ${times}); do cat $d/$i; done; rm -r $d`, { on });
   return out.split(/\n#### /).slice(1).map((end, i, all) => {
     const [code, exit] = end.split("\n")[0].split(" "), text = i ? all[i - 1].split("\n").slice(1).join("\n") : out.split("\n#### ")[0];
@@ -18,7 +18,7 @@ const tell = list => { const bad = list.filter(r => r.what), kinds = [...new Set
 const settled = (vm, seconds = 200) => vm.exec(`end=$(( $(date +%s) + ${seconds} )); for d in site redis; do kubectl rollout status deployment/$d --timeout=${seconds}s >/dev/null 2>&1; done
   while [ $(date +%s) -lt $end ]; do kubectl get pods --no-headers 2>/dev/null | grep -E '^(site|redis)-' | grep -vqE ' ([1-9])/\\1 +Running ' || exit 0; sleep 5; done; exit 1`);
 // Until the pods, which have perhaps just started, have read their films. All of them: twelve visitors hardly miss one
-async function open(vm, seconds = 40) {
+async function open(vm, seconds = 120) {
   await settled(vm); const end = Date.now() + seconds * 1e3; let list;
   do list = await ask(vm, 12); while (list.some(r => r.what === "turned away") && Date.now() < end && !await sleep(2000));
   return list;
@@ -52,9 +52,9 @@ const unhappy = (got, n, who) => Object.entries(got).filter(([what]) => what !==
 // Visitors at both machines, who count what goes wrong. More who want the films would be too many for a good program on a slow
 // computer. So the others only knock: that costs nothing, and shows as well whether somebody is there
 const CROWD = `const http = require("node:http"), net = require("node:net"), at = { host: "127.0.0.1", port: 30080 }, bad = {}; let all = 0;
-const end = why => { all++; if (why) bad[why] = (bad[why] ?? 0) + 1; }, failed = e => end(e.late ? "no answer for 30 seconds" : e.code === "ECONNREFUSED" ? "turned away" : "a connection that broke off"), late = () => Object.assign(new Error(), { late: true });
-const ask = () => { const r = http.get({ ...at, agent: false, timeout: 30000, headers: all % 3 ? { "accept-language": "nb-NO,nb;q=0.9" } : {} }, a => a.resume().on("end", () => end(a.statusCode === 200 ? "" : "an error")).on("error", () => end("half an answer"))); r.on("timeout", () => r.destroy(late())).on("error", failed); };
-const knock = () => { const s = net.connect({ ...at, timeout: 30000 }, () => { end(""); s.on("error", () => {}).destroy(); }); s.on("timeout", () => s.destroy(late())).on("error", failed); };
+const end = why => { all++; if (why) bad[why] = (bad[why] ?? 0) + 1; }, failed = e => end(e.late ? "no answer for 60 seconds" : e.code === "ECONNREFUSED" ? "turned away" : "a connection that broke off"), late = () => Object.assign(new Error(), { late: true });
+const ask = () => { const r = http.get({ ...at, agent: false, timeout: 60000, headers: all % 3 ? { "accept-language": "nb-NO,nb;q=0.9" } : {} }, a => a.resume().on("end", () => end(a.statusCode === 200 ? "" : "an error")).on("error", () => end("half an answer"))); r.on("timeout", () => r.destroy(late())).on("error", failed); };
+const knock = () => { const s = net.connect({ ...at, timeout: 60000 }, () => { end(""); s.on("error", () => {}).destroy(); }); s.on("timeout", () => s.destroy(late())).on("error", failed); };
 setInterval(ask, 2000); if (process.argv[1]) setInterval(knock, 250); process.on("SIGTERM", () => { console.log(JSON.stringify({ all, bad })); process.exit(); });`;
 async function visitors(vm, knock, work) {
   const start = await each(vm, `docker rm -f still-up-crowd >/dev/null 2>&1; docker run -d --init --name still-up-crowd --network host node:24-alpine node -e '${CROWD}' ${knock}`);
@@ -78,13 +78,14 @@ async function second(vm) {
   if (before.what === "turned away") return ["Somebody wanted to see /languages, and was turned away."];
   if (before.what || !before.body) return ["The website does not say which languages its visitors speak, at /languages. That is what is new in version 2."];
   const none = await burst(vm, 12), many = await burst(vm, 60, "fo-FO"); wrong = [...unhappy(none, 12, "visitors who do not say what they speak"), ...unhappy(many, 60, "visitors from the Faroe Islands")]; if (wrong.length) return wrong;
-  const count = ((await languages()).body?.["fo-FO"] ?? 0) - (before.body["fo-FO"] ?? 0);
+  // A program may answer first and count then, and on a slow computer that takes a while. As long as there are more each time, we wait
+  let count = 0; for (let same = 0, now; count < 60 && same < 5; await sleep(2000)) { now = ((await languages()).body?.["fo-FO"] ?? 0) - (before.body["fo-FO"] ?? 0); same = now === count ? same + 1 : 0; count = now; }
   if (count !== 60) return [`60 visitors from the Faroe Islands (fo-FO) have come, all at once. At /languages, there are ${count} more than before.`];
   // All pods die in the middle of their work. So there is a rush until they do, and not only once: they must not be lucky
   for (let i = 0; i < 3; i++) {
     await vm.mustExec(`docker rm -f still-up-rush >/dev/null 2>&1; docker run -d --init --name still-up-rush --network host node:24-alpine node -e '${BURST}' 1000000 is-IS 40 >/dev/null`);
     try { await sleep(3000); await vm.exec("kubectl delete $(kubectl get pods -o name | grep '^pod/site-') --force --grace-period=0 >/dev/null 2>&1"); await sleep(1500); } finally { await vm.exec("docker rm -f still-up-rush >/dev/null"); }
-    await sleep(3000); wrong = tell(await open(vm, 60)); if (wrong.length) return wrong.map(text => `In the middle of the evening, all pods of the website were killed. New ones came. Then: ${text}`);
+    await sleep(3000); wrong = tell(await open(vm, 180)); if (wrong.length) return wrong.map(text => `In the middle of the evening, all pods of the website were killed. New ones came. Then: ${text}`);
   }
   return [];
 }
