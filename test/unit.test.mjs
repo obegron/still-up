@@ -1,5 +1,5 @@
 // SPOILERS. Needs no VM: npm test
-import { execFileSync } from "node:child_process";
+import { execFile, execFileSync, spawn } from "node:child_process";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import net from "node:net";
@@ -22,6 +22,9 @@ import * as handoverWorld from "../levels/handover/spoilers/world.mjs";
 import * as six from "../levels/six/spoilers/goals.mjs";
 import * as sixWorld from "../levels/six/spoilers/world.mjs";
 import * as fifty from "../levels/fifty/spoilers/world.mjs";
+import * as quiet from "../levels/quiet/spoilers/goals.mjs";
+import * as quietPiers from "../levels/quiet/spoilers/piers.mjs";
+import * as quietWorld from "../levels/quiet/spoilers/world.mjs";
 import { dice } from "../lib/dice.mjs";
 import * as swarm from "../levels/swarm/spoilers/goals.mjs";
 import * as jit from "../levels/jit/spoilers/goals.mjs";
@@ -293,6 +296,41 @@ test("fifty: whoever follows the rules finds the lost food in every night", () =
       return warm > minutes || silent;
     }).map(c => c.id);
     assert.deepEqual(found, lost, `night ${seed}`); const { ways, open, timetable } = fifty.night(seed); assert.equal(new Set(ways).size, 2); assert.ok(!open || open !== timetable);
+  }
+});
+
+// Runs a change.mjs in the seven harbours of a number, and gives what is wrong in each
+async function inHarbours(seed, program) {
+  const at = file => fileURLToPath(new URL(`../levels/quiet/spoilers/${file}`, import.meta.url)), dir = fs.mkdtempSync(path.join(os.tmpdir(), "still-up-unit-"));
+  const run = (args, env = {}) => new Promise(done => execFile(process.execPath, args, { env: { ...process.env, ...env }, timeout: 20000 }, error => done(error ? error.killed ? 124 : error.code : 0)));
+  try {
+    fs.writeFileSync(path.join(dir, "change.mjs"), program);
+    return await Promise.all(quietPiers.harbours(seed).map(async (h, i) => {
+      const port = await new Promise(done => { const s = net.createServer().listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => done(port)); }); }), file = path.join(dir, `${i}.json`), url = `http://127.0.0.1:${port}`;
+      fs.writeFileSync(file, JSON.stringify({ piers: h.piers, boats: h.boats, trouble: h.trouble })); const server = spawn(process.execPath, [at("given/piers.mjs"), file, String(port)], { stdio: "ignore" });
+      try {
+        for (let n = 0; n < 200; n++) { if (await fetch(url).then(() => true, () => false)) break; await new Promise(done => setTimeout(done, 25)); }
+        const code = await run([path.join(dir, "change.mjs")], { HARBOUR: url }); return quietPiers.judge(h, await (await fetch(`${url}/history`)).json(), code);
+      } finally { server.kill(); }
+    }));
+  } finally { fs.rmSync(dir, { recursive: true }); }
+}
+test("quiet: only a change that looks again, keeps the rules and knows when not to happen is right", async () => {
+  const good = fs.readFileSync(new URL("../levels/quiet/spoilers/good/change.mjs", import.meta.url), "utf8"), cron = fs.readFileSync(new URL("../levels/quiet/spoilers/given/change.mjs", import.meta.url), "utf8");
+  const other = (from, to) => { assert.ok(good.includes(from), from); return good.replace(from, to); };
+  await Promise.all([1, 2, 3].map(async seed => assert.deepEqual((await inHarbours(seed, good)).flat(), [], `harbours ${seed}`)));
+  const wrong = { cron, "wakes people": other("if (!boats[boat].sleeping) ", ""), "forgets the fish": other(" || boats[boat].power && !p.power", ""), "does not go back": other("[move] = there ?? back ?? []", "[move] = there ?? []"), "says nothing": other("there ? 0 : 3", "0"),
+    "gives up when nobody answers": other('catch { console.log(...move, "no answer"); await sleep(200); }', "catch { process.exit(3); }"), "one version for all": other("version: now.version", "version: 1") };
+  await Promise.all(Object.entries(wrong).map(async ([what, program]) => { const found = []; for (const seed of [1, 2, 3]) if (!found.length) found.push(...(await inHarbours(seed, program.replace("for (;;) {", "for (let n = 0; ; n++) { if (n > 60) process.exit(1);"))).flat()); assert.ok(found.length, what); }));
+});
+test("quiet: the lamps of the board, and the nights", async () => {
+  const all = quiet.cases(dice(5)), usual = { fog: 5, light: 5, radio: 5, water: 360 }, bad = { fog: v => v < 200, light: v => v < 70, radio: v => v > 3, water: v => v < 1 };
+  assert.deepEqual(quiet.lamps(all, all.map(({ name, last, now }) => !Number.isFinite(last.value) || now - last.at > 3 * usual[name] * 60000 || bad[name](last.value))), []);
+  assert.match(quiet.lamps(all, all.map(({ name, last }) => bad[name](last.value))).join(" "), /nothing since then|not a number/);
+  for (let seed = 1; seed <= 200; seed++) {
+    const { real, silent, turned } = quietWorld.night(seed), text = quietWorld.notices(seed); assert.equal(new Set(real).size, 2); assert.notEqual(silent, turned.name);
+    // the last word of the captain about pier 3 and this Thursday
+    const open = /Thursday, 25 November, at 06:10 comes to pier 3/.test(text) && !/does not count any more/.test(text); assert.equal(open, real.includes("pier-3"), `night ${seed}`);
   }
 });
 

@@ -1,0 +1,16 @@
+{
+  "piers": [
+    { "name": 1, "length": 60, "power": true, "closed": false, "boat": "Saga" },
+    { "name": 2, "length": 60, "power": true, "closed": false, "boat": "Ran" },
+    { "name": 3, "length": 40, "power": false, "closed": true, "boat": null },
+    { "name": 4, "length": 40, "power": true, "closed": false, "boat": null },
+    { "name": 5, "length": 50, "power": false, "closed": false, "boat": null },
+    { "name": 6, "length": 25, "power": false, "closed": false, "boat": "Tern" }
+  ],
+  "boats": {
+    "Saga": { "length": 45, "power": false, "sleeping": false },
+    "Ran": { "length": 30, "power": true, "sleeping": false },
+    "Tern": { "length": 20, "power": false, "sleeping": true }
+  },
+  "trouble": {}
+}

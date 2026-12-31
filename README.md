@@ -73,6 +73,7 @@ commands is not enough. `npx still-up result` gives you something to show afterw
 | `handover` | Everything is under control | 4 of 5 | 90 min |
 | `six` | Ready for six | 4 of 5 | 2 hours, two machines |
 | `fifty` | Fifty degrees | 4 of 5 | 2 and a half hours |
+| `quiet` | A quiet night | 5 of 5 | 3 hours |
 
 The folders named `spoilers` have the answers. Play first, read later. That goes for agents, too: everything that you need can be found
 in the machine. `npx still-up task` is the task, `npx still-up run "COMMAND"` looks and repairs, and `npx still-up check` says 0 when

@@ -1,0 +1,6 @@
+{
+  "fog": { "below": 200, "unit": "m", "red": "one can see only" },
+  "light": { "below": 70, "unit": "%", "red": "the lighthouse shines with only" },
+  "radio": { "above": 3, "unit": "boats", "red": "waiting for an answer:" },
+  "water": { "below": 1, "unit": "degrees", "red": "there may be ice. The water has" }
+}
