@@ -27,7 +27,8 @@ serve(async (req, res) => {
   if (req.method !== "POST") return answer(res, 200, { office: me, waiting: waiting.length, tries: waiting[0]?.tries ?? 0, arrived: arrived.slice(-500) });
   // Our customers come by way of the exchange, which writes into x-sender where they are from
   const sender = req.headers["x-sender"] ?? req.socket.remoteAddress, { to } = await body(req);
-  if (!may(sender)) return answer(res, 429, { error: "That is enough for one night" });
+  const yes = may(sender); log(`counter: ${sender}: ${yes ? "yes" : "no"}`);
+  if (!yes) return answer(res, 429, { error: "That is enough for one night" });
   const number = `${me}-${++count}-${Date.now().toString(36)}`; kroner += 60;
   if (to === me) arrived.push({ number, from: "here" }); else waiting.push({ number, tries: 0 });
   answer(res, 202, { number });

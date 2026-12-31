@@ -21,7 +21,9 @@ export async function right(p) {   // one after the other
   repair(p, one); await system(p); await p.expect("half of it", ["check"], 1, NONE);
   repair(p, two); await system(p); await p.expect("traffic", ["check"], 0, /in both directions, and an hour later too.*2 of 3/);
   await p.expect("the old doorman", ["check"], 1, /household|address/i);
-  p.write("doorman.mjs", good("doorman.mjs")); await p.expect("door", ["check"], 0, /18 quintillion.*3 of 3/);
+  const says = async word => { if (!new RegExp(`counter: [0-9a-f:.]+: ${word}`, "i").test((await p.sh("docker logs office", 1)).out)) failed(`right: the log does not tell to whom the doorman has said ${word}`); };
+  await says("yes");   // the old one hardly ever says no
+  p.write("doorman.mjs", good("doorman.mjs")); await p.expect("door", ["check"], 0, /18 quintillion.*3 of 3/); await says("yes"); await says("no");
   await p.expect("a hole", ["check"], 1, /read the cash box of the (south|north), by way of its new address/);
   p.edit("network.sh", ["ip6tables -F INPUT\n", "ip6tables -F INPUT\nip6tables -A INPUT -i lo -j ACCEPT\nip6tables -A INPUT -p tcp --dport 7001:7099 -j DROP\n"]);
   await p.expect("wall", ["check"], 0, /06:00:00.*Level solved/);

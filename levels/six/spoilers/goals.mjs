@@ -158,7 +158,7 @@ NOX: And one of our partners has called. Partners may bring as much as they like
 
 partners.json has their networks, and is right as it is. The exchange writes the address of the sender into x-sender, in whatever way it likes: one and the same address can be written in many ways. Try it with  curl -H 'x-sender: 2001:db8::7' -d '{"to":"south"}' http://127.0.0.1:8050/parcel  : 202 is yes, and 429 is no.
 
-We restart the counter in the south and send it many customers.`,
+We restart the counter in the south and send it many customers.  docker logs office  there shows who came, and what the doorman said.`,
     hints: [
       "2001:db8::7,  2001:DB8:0:0:0:0:0:7  and  2001:0db8::0.0.0.7  are the same address. And  ::ffff:192.0.2.1  is the old address 192.0.2.1 in new clothes. What does the doorman compare?",
       "An address is a number: 32 bits for the old ones, 128 for the new ones. /45 means that the first 45 bits are the same, and these do not end where a colon is. So comparing the beginnings of texts cannot work.",
@@ -190,7 +190,7 @@ CRON: At six, I press the button. Not a second later.`,
     },
     goal: `Before Cron presses the button, all of it must be right at the same time, on both machines:
 
-The parcels arrive by way of the new addresses alone, and the doorman does his work. From the other office, only port 7000 can be reached. 7001 to 7099 are ours: nobody else gets to the cash box, and not to anything that somebody may start there tomorrow. That goes for the old and the new addresses. On the machine itself, Nox can still read the cash box:  curl http://127.0.0.1:7001/.
+The parcels arrive by way of the new addresses alone, and the doorman does his work. Ports 7001 to 7099 are ours: nobody gets to the cash box from another machine, and not to anything that somebody may start there tomorrow. That goes for the old and the new addresses. On the machine itself, Nox can still read the cash box:  curl http://127.0.0.1:7001/.
 
 And it must last: we begin with a power cut. After it, the walls of the machines are empty, and each one only runs  sh system.sh.`,
     hints: [
