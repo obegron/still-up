@@ -51,18 +51,29 @@ const unhappy = (got, n, who) => Object.entries(got).filter(([what]) => what !==
 
 // Visitors at both machines, who count what goes wrong. More who want the films would be too many for a good program on a slow
 // computer. So the others only knock: that costs nothing, and shows as well whether somebody is there
-const CROWD = `const http = require("node:http"), net = require("node:net"), at = { host: "127.0.0.1", port: 30080 }, bad = {}; let all = 0;
-const end = why => { all++; if (why) bad[why] = (bad[why] ?? 0) + 1; }, failed = e => end(e.late ? "no answer for 60 seconds" : e.code === "ECONNREFUSED" ? "turned away" : "a connection that broke off"), late = () => Object.assign(new Error(), { late: true });
-const ask = () => { const r = http.get({ ...at, agent: false, timeout: 60000, headers: all % 3 ? { "accept-language": "nb-NO,nb;q=0.9" } : {} }, a => a.resume().on("end", () => end(a.statusCode === 200 ? "" : "an error")).on("error", () => end("half an answer"))); r.on("timeout", () => r.destroy(late())).on("error", failed); };
-const knock = () => { const s = net.connect({ ...at, timeout: 60000 }, () => { end(""); s.on("error", () => {}).destroy(); }); s.on("timeout", () => s.destroy(late())).on("error", failed); };
+const CROWD = `const http = require("node:http"), net = require("node:net"), at = { host: "127.0.0.1", port: 30080 }, bad = []; let all = 0;
+const came = () => { const at = Date.now(); return what => { all++; if (what) bad.push({ what, at }); }; }, failed = (end, e) => end(e.late ? "no answer for 60 seconds" : e.code === "ECONNREFUSED" ? "turned away" : "a connection that broke off"), late = () => Object.assign(new Error(), { late: true });
+const ask = () => { const end = came(), r = http.get({ ...at, agent: false, timeout: 60000, headers: all % 3 ? { "accept-language": "nb-NO,nb;q=0.9" } : {} }, a => a.resume().on("end", () => end(a.statusCode === 200 ? "" : "an error")).on("error", () => end("half an answer"))); r.on("timeout", () => r.destroy(late())).on("error", e => failed(end, e)); };
+const knock = () => { const end = came(), s = net.connect({ ...at, timeout: 60000 }, () => { end(""); s.on("error", () => {}).destroy(); }); s.on("timeout", () => s.destroy(late())).on("error", e => failed(end, e)); };
 setInterval(ask, 2000); if (process.argv[1]) setInterval(knock, 250); process.on("SIGTERM", () => { console.log(JSON.stringify({ all, bad })); process.exit(); });`;
 async function visitors(vm, knock, work) {
   const start = await each(vm, `docker rm -f still-up-crowd >/dev/null 2>&1; docker run -d --init --name still-up-crowd --network host node:24-alpine node -e '${CROWD}' ${knock}`);
   if (start.some(({ code }) => code)) throw new Error(`The visitors could not come: ${start.map(r => r.err).join()}`);
   let result, counts; try { await sleep(3000); result = await work(); await sleep(3000); } finally { counts = await each(vm, "docker stop -t 5 still-up-crowd >/dev/null; docker logs still-up-crowd; docker rm -f still-up-crowd >/dev/null"); }
-  const all = counts.map(({ out }) => JSON.parse(out.trim().split("\n").at(-1))), total = all.reduce((sum, one) => sum + one.all, 0), bad = {};
-  for (const one of all) for (const [what, n] of Object.entries(one.bad)) bad[what] = (bad[what] ?? 0) + n;
-  return { ...result, lost: Object.values(bad).reduce((sum, n) => sum + n, 0), unhappy: Object.entries(bad).map(([what, n]) => `${n} of ${total} visitors got: ${what}.`) };
+  const all = counts.map(({ out }) => JSON.parse(out.trim().split("\n").at(-1))), total = all.reduce((sum, one) => sum + one.all, 0);
+  // The times at which the pods of the website were told to go
+  const { out } = await vm.exec("kubectl get events --field-selector reason=Killing -o custom-columns=P:.involvedObject.name,T:.lastTimestamp --no-headers"), told = out.split("\n").map(line => line.trim().split(/\s+/)).filter(([pod]) => pod.startsWith("site-")).map(([, time]) => Date.parse(time));
+  const bad = theirs(all.flatMap(one => one.bad), told), kinds = [...new Set(bad.map(one => one.what))];
+  return { ...result, lost: bad.length, unhappy: kinds.map(what => `${bad.filter(one => one.what === what).length} of ${total} visitors got: ${what}.`) };
+}
+// The lost visitors for whom the player can do something. A pod that leaves must stay until all machines know that it is leaving.
+// A busy computer can need half a minute for that, and then also somebody who waits long enough loses a few, late. Whoever does
+// not wait loses them at once, in the first seconds
+export function theirs(lost, told) {
+  return lost.filter(({ what, at }) => {
+    const since = (at - Math.max(...told.filter(time => time <= at))) / 1000;
+    return !(/turned away|broke off/.test(what) && since >= 6 && since < 120);
+  });
 }
 
 // On a computer that is very busy, one visitor can get lost for which the player can do nothing. Whoever has made only half of

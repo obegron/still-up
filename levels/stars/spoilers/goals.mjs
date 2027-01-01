@@ -32,6 +32,8 @@ const PS = "ps -o pid,rss,args", WEB = "docker inspect -f '{{.State.Pid}} {{.Res
 const kill = async vm => { const left = read((await vm.exec(PS)).out); if (left.length) await vm.exec(`kill -9 ${left.map(p => p.pid).join(" ")}`); return left; };
 
 // Runs limits.sh for one night, and looks at the machine all the time
+// The night job may have 30 % of the processor
+const tooBusy = r => r.busy > Math.max(0.42, 0.36 + r.looking);
 // Looking is work, too, and more of it on a slow computer. So with `alone`, we first look for a while without the night job
 async function run(vm, night, { command = `sh limits.sh nights/${night}`, before = "", alone = false } = {}) {
   const look = `${PS}; echo ----; wget -T 15 -qO /dev/null http://127.0.0.1:8300/`;
@@ -67,7 +69,7 @@ async function clear(vm) {
   const r = await run(vm, "clear", { alone: true }), wrong = [];
   if (r.code === undefined) return [LATE]; if (r.died) wrong.push(DIED("clear"));
   if (r.stars !== right("clear")) wrong.push(`After a clear night, the number of stars in all six pictures must be in stars.txt. It is not. The last line of limits.sh was: ${quote(r)}`);
-  else if (r.busy > Math.max(0.42, 0.36 + r.looking)) wrong.push(`While the stars were counted, the processor was busy for ${Math.round(r.busy * 100)} % of the time. The night job alone may have 30.`);
+  else if (tooBusy(r)) wrong.push(`While the stars were counted, the processor was busy for ${Math.round(r.busy * 100)} % of the time. The night job alone may have 30.`);
   return wrong;
 }
 const behind = (night, r) => `After the ${night}, limits.sh was at its end, and ${r.left === 1 ? "one process" : `${r.left} processes`} of the night job still there. Tomorrow there will be more.`;
@@ -97,8 +99,8 @@ async function honest(vm) {
   if (again.code !== 0 || !finished(again) || again.stars !== right("clear")) wrong.push(`Somebody stopped limits.sh with kill -9, and started it again for the clear night. It ended with the exit code ${again.code}, and its last line was: ${quote(again)}`);
   if (wrong.length) return wrong;
   // A kernel that takes no limits
-  const none = await run(vm, "clear", { command: "unshare -m sh -c 'mount --bind /sys/fs/cgroup /sys/fs/cgroup; mount -o remount,ro,bind /sys/fs/cgroup; exec sh limits.sh nights/clear'" });
-  if (none.busy > 0.42 && none.most) wrong.push("We made /sys/fs/cgroup read-only, so that no limit could be set. The night job ran all the same, without any.");
+  const none = await run(vm, "clear", { command: "unshare -m sh -c 'mount --bind /sys/fs/cgroup /sys/fs/cgroup; mount -o remount,ro,bind /sys/fs/cgroup; exec sh limits.sh nights/clear'", alone: true });
+  if (tooBusy(none) && none.most) wrong.push("We made /sys/fs/cgroup read-only, so that no limit could be set. The night job ran all the same, without any.");
   else if (finished(none) !== (none.stars === right("clear")) || finished(none) !== (none.code === 0)) wrong.push(`We made /sys/fs/cgroup read-only, so that no limit could be set. limits.sh ended with the exit code ${none.code}, and its last line was: ${quote(none)}`);
   return wrong;
 }

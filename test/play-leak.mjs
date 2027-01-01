@@ -75,7 +75,7 @@ export async function right(p) {
   await p.expect("no forecast", ["check"], 1, /no file forecast\.sh/);
   p.write("forecast.sh", FORECAST);
   await p.expect("forecast", ["check"], 0, /Level solved/);
-  const { out } = await p.sh("docker ps -a --format '{{.Names}}' | sort | tr '\\n' ' '; docker exec visitors ls /tmp; sleep 11; docker logs --tail 1 visitors; docker exec api grep -c defaultdict /api.py; docker exec api grep -c RotatingFile /api.py");
+  const { out } = await p.sh("docker ps -a --format '{{.Names}}' | sort | tr '\\n' ' '; docker exec visitors ls /tmp; for i in $(seq 12); do sleep 11; docker logs --tail 1 visitors | grep -q ' 200: ' && break; done; docker logs --tail 1 visitors; docker exec api grep -c defaultdict /api.py; docker exec api grep -c RotatingFile /api.py");
   if (!/^api db visitors /.test(out) || /closed/.test(out) || !/ 200: \d+\s/.test(out) || !/\n1\s*$/.test(out)) failed(`leak: the check left something behind\n${out}`);
 }
 

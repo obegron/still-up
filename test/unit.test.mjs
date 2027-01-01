@@ -363,3 +363,12 @@ test("nothing in the package tells about the computer that it was made on", () =
   }
   assert.deepEqual(found, []);
 });
+
+test("k8s: whoever leaves at once loses visitors, and whoever stays for a while is not to blame for a slow network", async () => {
+  const { theirs } = await import("../levels/k8s/spoilers/goals.mjs"), told = [100e3, 200e3], off = "a connection that broke off";
+  const counts = (seconds, what = off) => theirs([{ what, at: seconds * 1e3 }], told).length;
+  for (const at of [50, 100, 103, 201, 205]) assert.equal(counts(at), 1, `at ${at} s`);
+  for (const at of [107, 118, 150, 216, 240]) assert.equal(counts(at), 0, `at ${at} s`);
+  assert.equal(counts(216, "turned away"), 0); assert.equal(counts(216, "an error"), 1); assert.equal(counts(216, "no answer for 60 seconds"), 1); assert.equal(counts(400), 1);
+  assert.equal(theirs([{ what: off, at: 5e3 }], []).length, 1);
+});
