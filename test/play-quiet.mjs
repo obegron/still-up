@@ -46,14 +46,14 @@ export async function other(p) {
 export async function third(p) {   // the scanner is switched on again, and takes its name away itself
   const now = await begin(p, "copy", "tide"); await p.sh("sh system.sh scanner; sleep 9"); await REPAIR.tide(p); await p.sh(`sh system.sh ${now.silent}; sleep 14`); await p.expect("lamps", ["check"], 0, FINE);
 }
-export async function harm(p) {   // what always helps
+export async function harm(p) {   // what always helps. The machine remembers for a second what it has read in our files, so before the second key there is a pause
   const now = await begin(p, "tide", "key"), back = () => p.expect("back", ["reset"], 0, /1 of 3/);
   await p.sh("docker start pier-3; sleep 2"); await p.expect("the gate", ["check"], 1, /gate of pier 3 is open.(?!.*reset)/); await p.sh("docker stop pier-3");
   await REPAIR["pump-2"](p); await p.expect("the crane", ["check"], 1, /crane has no current/); await p.sh("curl -s -X PUT -d '{\"on\":false}' http://127.0.0.1:8061/1");
   await pump2(p, false); await p.expect("a rest for the pump", ["check"], 1, /water in the cellar rises/); await pump2(p, true); await p.expect("all of it taken back", ["check"], 1, left("three things"));
   await p.sh("for i in $(seq 60); do docker exec board rm /harbour/archive.lock 2>/dev/null && break; sleep 0.5; done; sleep 8"); await p.expect("the name of the scanner", ["check"], 1, /half old and half new.*reset/); await back();
   await p.sh("docker restart copy; sleep 3"); await p.expect("the copy again", ["check"], 1, /started the copy of the archive again.*reset/); await back();
-  await p.sh("docker exec keys sh /night/keys.sh now"); await REPAIR.key(p, now); await p.sh("docker exec keys sh /night/keys.sh now"); await p.expect("a new key", ["check"], 1, /three boats at sea see no weather/); await back();
+  await p.sh("docker exec keys sh /night/keys.sh now"); await REPAIR.key(p, now); await p.sh("sleep 2; docker exec keys sh /night/keys.sh now"); await p.expect("a new key", ["check"], 1, /three boats at sea see no weather/); await back();
   await p.sh("docker rm -f $(docker ps -aq); sh system.sh; sleep 5"); await p.expect("all of it again", ["check"], 1, /copy of the archive again.*gate of pier 3/); await back();
   await REPAIR.tide(p); await p.sh("sleep 26"); await REPAIR.key(p, now); await wake(p, now); await p.expect("and yet", ["check"], 0, FINE);
 }

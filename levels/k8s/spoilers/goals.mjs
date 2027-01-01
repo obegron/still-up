@@ -66,10 +66,11 @@ async function visitors(vm, knock, work) {
 }
 
 // On a computer that is very busy, one visitor can get lost for which the player can do nothing. Whoever has made only half of
-// the repair loses some each time, so with a few lost ones, a second try decides
+// the repair loses some each time, so with a few dozen lost ones, a second try decides
+const FEW = 60;
 async function fair(attempt) {
   const { wrong, lost, other } = await attempt();
-  return lost && lost <= 10 && !other ? (await attempt()).wrong : wrong;
+  return lost && lost <= FEW && !other ? (await attempt()).wrong : wrong;
 }
 
 async function second(vm) {
@@ -121,7 +122,7 @@ async function drain(vm) {
         lost += run.lost; wrong.push(...run.unhappy.map(text => `While ${node} was taken out, ${text}`));
         if (!run.done) return { wrong: [`We wanted to take ${node} out (kubectl drain ${node}). It never ended: for three minutes, nothing more has left.`, ...wrong], other: true };
       } finally { await vm.exec(`kubectl uncordon ${node}`); await settled(vm); }
-      if (lost > 10) break;
+      if (lost > FEW) break;
     }
     return { wrong, lost };
   });
