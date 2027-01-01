@@ -32,18 +32,22 @@ const PS = "ps -o pid,rss,args", WEB = "docker inspect -f '{{.State.Pid}} {{.Res
 const kill = async vm => { const left = read((await vm.exec(PS)).out); if (left.length) await vm.exec(`kill -9 ${left.map(p => p.pid).join(" ")}`); return left; };
 
 // Runs limits.sh for one night, and looks at the machine all the time
-async function run(vm, night, { command = `sh limits.sh nights/${night}`, before = "" } = {}) {
+// Looking is work, too, and more of it on a slow computer. So with `alone`, we first look for a while without the night job
+async function run(vm, night, { command = `sh limits.sh nights/${night}`, before = "", alone = false } = {}) {
+  const look = `${PS}; echo ----; wget -T 15 -qO /dev/null http://127.0.0.1:8300/`;
   const { out } = await vm.exec(`rm -rf stars.txt counted; t=$(mktemp -d); ${before}
+${alone ? `echo "CPU $(head -n 1 /proc/stat)"; for i in 1 2 3 4 5 6; do { ${look}; } >/dev/null; sleep 2; done` : ""}
 echo "WEB $(${WEB})"; echo "CPU $(head -n 1 /proc/stat)"
 { ${command}; echo "$?" > $t/code; } > $t/said 2>&1 &
-n=0; while [ ! -e $t/code ] && [ $n -lt 120 ]; do ${PS}; echo ----; wget -T 15 -qO /dev/null http://127.0.0.1:8300/ || echo "DOWN"; n=$((n + 1)); sleep 2; done
+n=0; while [ ! -e $t/code ] && [ $n -lt 120 ]; do ${look} || echo "DOWN"; n=$((n + 1)); sleep 2; done
 echo "CPU $(head -n 1 /proc/stat)"; sleep 1; echo "WEB $(${WEB})"; echo "CODE $(cat $t/code 2>/dev/null)"; echo "SAID"; tail -c 3000 $t/said; rm -r $t`);
   const [seen, said = ""] = out.split(/^SAID$/m), looks = seen.split("----").map(read), web = [...seen.matchAll(/^WEB (.*)$/gm)].map(m => m[1]);
-  const [a, b] = [...seen.matchAll(/^CPU cpu\s+(.*)$/gm)].map(m => m[1].split(" ").map(Number)), spent = b.map((n, i) => n - a[i]).slice(0, 8), left = await kill(vm);
+  const times = [...seen.matchAll(/^CPU cpu\s+(.*)$/gm)].map(m => m[1].split(" ").map(Number).slice(0, 8)), left = await kill(vm);
+  const [first, during] = [times.slice(0, -1), times.slice(-2)].map(list => { const spent = list.at(-1).map((n, i) => n - list[0][i]), all = spent.reduce((x, y) => x + y); return all ? 1 - (spent[3] + spent[4]) / all : 0; });
   const code = /^CODE (\d+)$/m.exec(seen)?.[1];
   return {
     code: code === undefined ? undefined : Number(code), said: said.trim().split("\n").at(-1).trim(), left: left.length,
-    most: Math.max(0, ...looks.map(l => l.length)), mb: Math.max(0, ...looks.map(l => l.reduce((sum, p) => sum + p.mb, 0))), busy: 1 - (spent[3] + spent[4]) / spent.reduce((x, y) => x + y),
+    most: Math.max(0, ...looks.map(l => l.length)), mb: Math.max(0, ...looks.map(l => l.reduce((sum, p) => sum + p.mb, 0))), busy: during, looking: first,
     died: web[0] !== web[1] || /^DOWN$/m.test(seen), stars: (await vm.exec("cat stars.txt 2>/dev/null")).out.trim(),
   };
 }
@@ -60,10 +64,10 @@ const DIED = night => `During the ${night} night, the website fell over, or did 
 const finished = r => /\bfinished\b/i.test(r.said), quote = r => r.said ? `"${r.said.slice(0, 120)}"` : "nothing at all";
 
 async function clear(vm) {
-  const r = await run(vm, "clear"), wrong = [];
+  const r = await run(vm, "clear", { alone: true }), wrong = [];
   if (r.code === undefined) return [LATE]; if (r.died) wrong.push(DIED("clear"));
   if (r.stars !== right("clear")) wrong.push(`After a clear night, the number of stars in all six pictures must be in stars.txt. It is not. The last line of limits.sh was: ${quote(r)}`);
-  else if (r.busy > 0.42) wrong.push(`While the stars were counted, the processor was busy for ${Math.round(r.busy * 100)} % of the time. The night job alone may have 30.`);
+  else if (r.busy > Math.max(0.42, 0.36 + r.looking)) wrong.push(`While the stars were counted, the processor was busy for ${Math.round(r.busy * 100)} % of the time. The night job alone may have 30.`);
   return wrong;
 }
 const behind = (night, r) => `After the ${night}, limits.sh was at its end, and ${r.left === 1 ? "one process" : `${r.left} processes`} of the night job still there. Tomorrow there will be more.`;
