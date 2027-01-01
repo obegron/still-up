@@ -11,5 +11,7 @@ http.createServer((req, res) => {
   const passed = http.request({ host: "registry", port: 5000, method: req.method, path: req.url, headers: req.headers }, answer => {
     res.writeHead(answer.statusCode, answer.rawHeaders); answer.on("data", part => size += part.length).pipe(res);
   });
-  passed.on("error", () => { if (!res.headersSent) res.writeHead(502); res.end(); }); res.on("close", end); req.pipe(passed);
+  passed.on("error", () => { if (!res.headersSent) res.writeHead(502); res.end(); }); res.on("close", () => { end(); passed.destroy(); });
+  req.socket.setTimeout(60000, () => req.socket.destroy());   // somebody who has gone without a word does not keep the line busy
+  req.pipe(passed);
 }).listen(5000, () => console.log("the line is open"));

@@ -28,7 +28,7 @@ export async function right(p) {   // one fault after the other
 export async function other(p) {   // keeps the directory, on both shores, and the captain has a door of the machine itself
   await begin(p);
   p.edit("stack.yml", ['["8081:8000"]', "[{ target: 8000, published: 8081, mode: host }]"], [ON2, "mode: global"], [ON1, "mode: global"], ["replicas: 2", "mode: global"], [NETWORK, mtu("inside", 1300)]);
-  p.edit("ferry/ferry.mjs", ['import os from "node:os";', 'import os from "node:os";\nimport dns from "node:dns/promises";'], ["agent: false }", "agent: false, signal: AbortSignal.timeout(2500) }"],
+  p.edit("ferry/ferry.mjs", ['import os from "node:os";', 'import os from "node:os";\nimport dns from "node:dns/promises";'], ["agent: false }", "agent: false, signal: AbortSignal.timeout(6000) }"],
     ["async function call(", "const call = (...args) => once(...args).catch(() => once(...args));\nasync function once("],
     ['    try { await ask("directory", `/${NAME}/${ownAddress()}`, "PUT"); return; }\n    catch { await new Promise(done => setTimeout(done, 1000)); }',
       '    const all = await dns.lookup("tasks.directory", { all: true, family: 4 }).catch(() => []);\n    await Promise.all(all.map(one => ask(one.address, `/${NAME}/${ownAddress()}`, "PUT").catch(() => {})));\n    await new Promise(done => setTimeout(done, 1000));']);
@@ -41,5 +41,5 @@ export async function wrong(p) {   // three half repairs
   p.write("ferry/ferry.mjs", good("ferry.mjs")); noDirectory(p); p.edit("stack.yml", [NETWORK, mtu("shores", 1450)], ["[inside]", "[shores]"]); await out(p); await p.expect("front", ["check"], 0, /3 of 4/);
   await p.expect("smaller, but not enough", ["check"], 1, /Nes: somebody wanted the timetable/);
   p.edit("stack.yml", ["shores", "fjord"], ['"1450"', '"1400"'], [ON2, "replicas: 2"]); await out(p); await p.expect("timetable", ["check"], 0, /4 of 4/);
-  await p.expect("two, but not one on each", ["check"], 1, /The machine in Nes was gone\. A minute later and more, in Hamre: somebody/);
+  await p.expect("two, but not one on each", ["check"], 1, /The machine in (Nes was gone\. A minute later and more, in Hamre|Hamre was gone\. A minute later and more, in Nes): somebody/);
 }
