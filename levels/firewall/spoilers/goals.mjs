@@ -35,10 +35,9 @@ async function run(vm, before = "true") {
   // Each run has a timer of its own, which opens the door again unless we have come through it
   const flag = `/run/still-up-${Math.random().toString(36).slice(2, 10)}`, timer = `setsid sh -c 'sleep 40; [ -e ${flag} ] || { nft flush ruleset; sh restart-docker.sh; touch ${flag}; }' </dev/null >/dev/null 2>&1 &`;
   const ran = await vm.exec(`${before}\n${timer}\nsh firewall.sh; echo "ended $?"`), first = ran.err.trim().split("\n").filter(line => !line.startsWith("tinydock")).at(-1);
-  // Whoever is locked out still gets in with single commands, by another way that tinydock has. It says so, and then it is not the way of RULES.md
-  const back = await vm.exec("true"), other = /over the VM's console/.test(back.err);
-  if (other) await vm.exec(`nft flush ruleset; sh restart-docker.sh; touch ${flag}`);
-  if (other || back.code || (await vm.exec(`touch ${flag}`)).code) {
+  // Whoever is locked out still gets in with single commands, by another way that tinydock has: that is not the way of RULES.md
+  if ((await vm.exec(`touch ${flag}`, { console: false })).code) {
+    await vm.exec(`nft flush ruleset; sh restart-docker.sh; touch ${flag}`);
     for (let i = 0; i < 25 && (await vm.exec(`[ -e ${flag} ]`)).code; i++) await new Promise(done => setTimeout(done, 3000));
     return ["We ran firewall.sh, and then the console of the hosting company could not reach the server any more. Nobody could. We took away all rules again, so that you can go on."];
   }
