@@ -55,12 +55,16 @@ export async function wrong(p) {   // what only seems to help
   p.write("network.sh", "#!/bin/sh\nfor w in iptables ip6tables; do $w -P INPUT ACCEPT; $w -F WALL 2>/dev/null; $w -N WALL 2>/dev/null; $w -A WALL -p tcp --dport 7001:7099 -j DROP; $w -C INPUT -j WALL || $w -I INPUT -j WALL; done\n"); await p.expect("closed for Nox, too", ["check"], 1, /Nox cannot read the cash box/);
   p.write("network.sh", good("network.sh")); await p.expect("and yet", ["check"], 0, /Level solved/);
 }
-// Somebody removes the old address, and with it the way by which the game comes in. A new machine goes on with the same night
+// Somebody removes the old address, and with it the way by which the game comes in. Single commands still get in, and can put it back.
+// A new machine goes on with the same night, too
 export async function locked(p) {
   const faults = await begin(p, "listen", "address"); delete p.env.STILL_UP_SEED;
   repair(p, faults[0]); await system(p); const mine = ["network.sh", "addresses.json", "partners.json", "south.json", "north.json"], before = mine.map(p.read);
+  const { out } = await p.sh("ip addr flush dev eth0 scope global", 2), repairs = /ip link set eth0 up; ip addr replace [^"\n]*/.exec(out)?.[0]; if (!repairs) failed(`locked: nothing says how to repair it\n${out}`);
+  await p.expect("one command gets in", ["run", "2", "echo in"], 0, /no longer has the address.* in\s*$/);
+  await p.expect("the check, too", ["check"], 1, NONE);
+  await p.sh(repairs, 2); await p.expect("as before", ["run", "2", "echo in"], 0, /^(?!.*no longer)[^]*in\s*$/);
   await p.sh("ip addr flush dev eth0 scope global", 2);
-  await p.expect("nobody gets in", ["run", "2", "echo in"], 125, /^(?!in)/);
   await p.expect("stop", ["stop"], 0, /Go on with: npx still-up start/);
   await p.expect("start again", ["start", "six"], 0, /1 of 3/);
   if (mine.some((f, i) => p.read(f) !== before[i])) failed("locked: the files are not the same as before");
