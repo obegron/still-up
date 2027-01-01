@@ -75,10 +75,13 @@ async function busy(vm, tell) {
 }
 async function all(vm, tell) {
   const size = await same(vm); if (size.length) return size; await open(vm);
-  const { wrong, work } = await inside(vm, `say("Correcting 25 texts while he learns them"); const first = some(25), ns = from(first, 25), kroner = {}; for (const n of ns) await correct(n);
-    for (let i = 0; i < 7; i++) await read(ns.map(n => [n, "de"]), 25);
-    for (const n of ns) kroner[n] = await correct(n);   // while he learns
-    say("Asking for them again and again"); const wrong = []; for (let i = 0; i < 16; i++) { for (const [[n], answer] of await read(ns.map(n => [n, "de"]), 25)) if (!costs(answer, kroner[n])) wrong.push([n, kroner[n], answer?.slice(-50) ?? "nothing"]); await sleep(500); }
+  // First after seven rounds, and then twice in the moment in which he has begun to learn: on a slow computer, he can be at his end after seven
+  const { wrong, work } = await inside(vm, `const wrong = []; let ns, kroner; for (const exact of [false, true, true]) { if (wrong.length) break;
+    say("Correcting 25 texts while he learns them"); ns = from(some(25), 25); kroner = {}; for (const n of ns) await correct(n); await rest();
+    if (!exact) for (let i = 0; i < 7; i++) await read(ns.map(n => [n, "de"]), 25);
+    else { const before = (await counts()).careful; let on = true; const readers = (async () => { for (let i = 0; i < 20 && on; i++) await read(ns.map(n => [n, "de"]), 25); })(); let over = false; readers.then(() => over = true); while (!over && (await counts()).careful < before + 3) await sleep(10); on = false; }
+    await Promise.all(ns.map(async n => kroner[n] = await correct(n)));   // while he learns
+    say("Asking for them again and again"); for (let i = 0; i < 16; i++) { for (const [[n], answer] of await read(ns.map(n => [n, "de"]), 25)) if (!costs(answer, kroner[n])) wrong.push([n, kroner[n], answer?.slice(-50) ?? "nothing"]); await sleep(500); } }
     let work; for (let i = 0; i < 20; i++) { const before = await count(); await read(ns.map(n => [n, "de"]), 25); await sleep(100); work = await count() - before; if (!work) break; await sleep(500); } console.log(JSON.stringify({ wrong, work }))`, tell);
   if (wrong.length) return [`We corrected 25 texts while Mr. Jit was learning them. Afterwards, ${new Set(wrong.map(w => w[0])).size} of them were given out with the old price. For example number ${wrong[0][0]}, which costs ${wrong[0][1]} kroner now: "...${wrong[0][2]}"`];
   if (work) return [`25 popular texts were corrected. Everybody asked for them more than 30 times after that, and the translators still had to do ${work} of them for each round.`];

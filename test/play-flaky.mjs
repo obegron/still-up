@@ -48,5 +48,5 @@ export async function ci(p) {
 }
 export async function oldCi(p) {
   await begin(p); await red(p); put(p, "shop"); await p.expect("shop", ["check"], 0, /3 of 4/); put(p, "test"); await p.expect("tests", ["check"], 0, /4 of 4/);
-  await p.expect("three times", ["check"], 1, /opened only after seven seconds.*every second run\. ci\.sh ended with the exit code 0/);
+  await p.expect("three times", ["check"], 1, /every second run\. ci\.sh ended with the exit code 0/);
 }

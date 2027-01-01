@@ -36,9 +36,11 @@ export async function other(p) {
     ["  replicas: 2\n", "  replicas: 2\n  strategy: { rollingUpdate: { maxUnavailable: 0 } }\n"], ["metadata: { name: redis }\nspec:\n  minAvailable: 1\n  selector: { matchLabels: { app: redis } }", "metadata: { name: site }\nspec:\n  minAvailable: 1\n  selector: { matchLabels: { part: site } }"]);
   await p.sh("kubectl delete pdb redis; kubectl exec deployment/redis -- redis-cli DEL languages:lock"); await out(p);
   await p.expect("second", ["check"], 0, /4 of 5/);
-  await p.sh("kill -9 $(docker inspect -f '{{.State.Pid}}' k3s-server)");   // as when the computer is too busy: it must come back by itself
-  const { out: back } = await p.sh("for i in $(seq 90); do sleep 2; kubectl get --raw /readyz >/dev/null 2>&1 && echo back && break; done"); if (!back.includes("back")) failed("k8s-other: Kubernetes did not come back");
   await p.expect("release", ["check"], 0, /5 of 5/); await p.expect("drain", ["check"], 0, /Level solved/);
+  // Kubernetes ends, as when the computer is too busy. It must come back by itself, and that may take minutes
+  await p.sh("kill -9 $(docker inspect -f '{{.State.Pid}}' k3s-server)"); let back = ""; const end = Date.now() + 15 * 60e3;
+  while (!/Ready.*Ready.*200/s.test(back) && Date.now() < end) { await new Promise(done => setTimeout(done, 5000)); back = (await p.sh("kubectl get nodes --no-headers 2>/dev/null | grep -w Ready; curl -s -m 30 -o /dev/null -w '%{http_code}' http://127.0.0.1:30080/")).out; }
+  if (/Ready.*Ready.*200/s.test(back)) console.log("ok   k8s-other: back after its end"); else failed(`k8s-other: Kubernetes did not come back: ${back}`);
 }
 export async function wrong(p) {   // half repairs
   await begin(p); p.edit("cinema.yaml", SELECTOR); await p.sh("sh system.sh"); await p.expect("refused", ["check"], 0, /3 of 5/);

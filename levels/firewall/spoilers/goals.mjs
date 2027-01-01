@@ -35,7 +35,10 @@ async function run(vm, before = "true") {
   // Each run has a timer of its own, which opens the door again unless we have come through it
   const flag = `/run/still-up-${Math.random().toString(36).slice(2, 10)}`, timer = `setsid sh -c 'sleep 40; [ -e ${flag} ] || { nft flush ruleset; sh restart-docker.sh; touch ${flag}; }' </dev/null >/dev/null 2>&1 &`;
   const ran = await vm.exec(`${before}\n${timer}\nsh firewall.sh; echo "ended $?"`), first = ran.err.trim().split("\n").filter(line => !line.startsWith("tinydock")).at(-1);
-  if ((await vm.exec(`touch ${flag}`)).code) {
+  // Whoever is locked out still gets in with single commands, by another way that tinydock has. It says so, and then it is not the way of RULES.md
+  const back = await vm.exec("true"), other = /over the VM's console/.test(back.err);
+  if (other) await vm.exec(`nft flush ruleset; sh restart-docker.sh; touch ${flag}`);
+  if (other || back.code || (await vm.exec(`touch ${flag}`)).code) {
     for (let i = 0; i < 25 && (await vm.exec(`[ -e ${flag} ]`)).code; i++) await new Promise(done => setTimeout(done, 3000));
     return ["We ran firewall.sh, and then the console of the hosting company could not reach the server any more. Nobody could. We took away all rules again, so that you can go on."];
   }
@@ -118,7 +121,7 @@ KÅRE: At any time, yes. I wrote that before you had those containers.`,
 
 We will start the server as after a power cut: there are no rules, then comes firewall.sh, and then Docker, which writes its own rules. Then we look from outside, with IPv4 and IPv6, and from inside.
 
-You are far away from this server, as in real life. If you lock yourself out, nobody can open the door from inside, and only npx still-up reset helps. So use this one, which takes the new rules away again if you do not answer:
+You are far away from this server, as in real life. If you lock yourself out, your shell is gone, and only single commands still get in, slowly, with  npx still-up run "COMMAND" . So use this one, which takes the new rules away again if you do not answer:
   sh careful.sh
 And after that, Docker needs to write its rules again:  sh restart-docker.sh`,
     hints: [

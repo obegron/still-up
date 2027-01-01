@@ -88,7 +88,9 @@ export async function wrong(p) {
   p.write("firewall.sh", tables({ answers: false })); await p.expect("no answers", ["check"], 1, /The server itself cannot fetch anything/);
   p.write("firewall.sh", tables({ icmp: false })); await p.expect("no ICMPv6", ["check"], 1, /A stranger with IPv6 \(2001:db8::9\) does not reach the website/);
   p.write("firewall.sh", tables({ console: false, answers: false })); await p.expect("locked out", ["check"], 1, /console of the hosting company could not reach the server any more/);
-  await p.sh("sh careful.sh </dev/null"); if (/here/.test((await p.sh("echo here")).out)) failed("firewall: careful.sh did not lock us out");
+  if (/over the VM's console/.test((await p.sh("echo here")).out)) failed("firewall: the check did not open the door again");
+  p.write("firewall.sh", tables({ console: false })); await p.expect("locked out, but for answers", ["check"], 1, /console of the hosting company could not reach the server any more/);
+  await p.sh("sh careful.sh </dev/null"); if (!/over the VM's console/.test((await p.sh("echo here")).out)) failed("firewall: careful.sh did not lock us out");
   await new Promise(done => setTimeout(done, 45e3)); if (!/open/.test((await p.sh("python3 outside.py 203.0.113.9 3000")).out)) failed("firewall: careful.sh did not open the door again");
 }
 export async function later(p) {
