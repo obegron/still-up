@@ -26,9 +26,10 @@ const pairs = ns => ns.flatMap(n => LANG.map(to => [n, to])), from = (a, k) => A
 const read = (jobs, most = 20) => all(jobs, most, ([n, to]) => ask(n, to)), robot = () => read(from(100, 1300).map(n => [n, "de"]), 40);
 const text = (n, kroner) => "New soup and fresh bread, every day from the harbour. Number " + n + ": " + kroner + " kroner.", costs = (answer, kroner) => answer?.includes(": " + kroner + " ");
 const say = text => console.error("~ " + text);
+const translators = what => new Promise(done => http.request({ socketPath: "/var/run/docker.sock", path: "/containers/translator/" + what, method: "POST" }, a => a.resume().on("end", done)).on("error", done).end());
 let amount = 1000 + Math.floor(Math.random() * 8000); const correct = async n => { const kroner = ++amount; await ask(n, "", text(n, kroner)); return kroner; };
 `;
-const inside = async (vm, code, tell) => JSON.parse((await vm.mustExec("docker run --rm -i --init --network bureau node:24-alpine node --input-type=module -", { input: `${TOOLS}${code}; process.exit()`, note: line => { if (line.startsWith("~ ")) tell?.(line.slice(2)); } })).trim().split("\n").at(-1));
+const inside = async (vm, code, tell) => JSON.parse((await vm.mustExec("docker run --rm -i --init --network bureau -v /var/run/docker.sock:/var/run/docker.sock node:24-alpine node --input-type=module -", { input: `${TOOLS}${code}; process.exit()`, note: line => { if (line.startsWith("~ ")) tell?.(line.slice(2)); } })).trim().split("\n").at(-1));
 const open = vm => vm.exec("for i in $(seq 40); do curl -sf -o /dev/null -m 5 http://127.0.0.1:8020/text/1 && exit 0; sleep 0.5; done; exit 1");
 export const ready = async vm => (await open(vm)).code === 0;
 
@@ -75,14 +76,16 @@ async function busy(vm, tell) {
 }
 async function all(vm, tell) {
   const size = await same(vm); if (size.length) return size; await open(vm);
-  // First after seven rounds, and then twice in the moment in which he has begun to learn: on a slow computer, he can be at his end after seven
-  const { wrong, work } = await inside(vm, `const wrong = []; let ns, kroner; for (const exact of [false, true, true]) { if (wrong.length) break;
+  // While the corrections come in, the translators do not answer, so Mr. Jit cannot be at his end before them, however slow the
+  // computer is. He has been learning at that moment if he still goes on afterwards. That has to happen twice
+  const { wrong, work } = await inside(vm, `const wrong = []; let ns, kroner; for (let turn = 0, hit = 0; turn < 7 && hit < 2 && !wrong.length; turn++) {
     say("Correcting 25 texts while he learns them"); ns = from(some(25), 25); kroner = {}; for (const n of ns) await correct(n); await rest();
-    if (!exact) for (let i = 0; i < 7; i++) await read(ns.map(n => [n, "de"]), 25);
-    else { const before = (await counts()).careful; let on = true; const readers = (async () => { for (let i = 0; i < 20 && on; i++) await read(ns.map(n => [n, "de"]), 25); })(); let over = false; readers.then(() => over = true); while (!over && (await counts()).careful < before + 3) await sleep(10); on = false; }
-    await Promise.all(ns.map(async n => kroner[n] = await correct(n)));   // while he learns
+    const before = (await counts()).careful; let on = true, over = false, seen; const readers = (async () => { for (let i = 0; i < 20 && on; i++) await read(ns.map(n => [n, "de"]), 25); over = true; })();
+    while ((seen = (await counts()).careful) < before + 3 && !over) await sleep(10);
+    on = false; await translators("pause"); const corrections = Promise.all(ns.map(async n => kroner[n] = await correct(n)));   // while he learns
+    await Promise.race([corrections, sleep(10000)]); await translators("unpause"); await corrections; await readers; await rest(); if ((await counts()).careful >= seen + 3) hit++;
     say("Asking for them again and again"); for (let i = 0; i < 16; i++) { for (const [[n], answer] of await read(ns.map(n => [n, "de"]), 25)) if (!costs(answer, kroner[n])) wrong.push([n, kroner[n], answer?.slice(-50) ?? "nothing"]); await sleep(500); } }
-    let work; for (let i = 0; i < 20; i++) { const before = await count(); await read(ns.map(n => [n, "de"]), 25); await sleep(100); work = await count() - before; if (!work) break; await sleep(500); } console.log(JSON.stringify({ wrong, work }))`, tell);
+    let work; for (let i = 0; i < 20; i++) { const before = await count(); await read(ns.map(n => [n, "de"]), 25); await sleep(100); work = await count() - before; if (!work) break; await sleep(500); } console.log(JSON.stringify({ wrong, work }))`, tell).finally(() => vm.exec("docker unpause translator 2>/dev/null"));
   if (wrong.length) return [`We corrected 25 texts while Mr. Jit was learning them. Afterwards, ${new Set(wrong.map(w => w[0])).size} of them were given out with the old price. For example number ${wrong[0][0]}, which costs ${wrong[0][1]} kroner now: "...${wrong[0][2]}"`];
   if (work) return [`25 popular texts were corrected. Everybody asked for them more than 30 times after that, and the translators still had to do ${work} of them for each round.`];
   const again = [...await fresh(vm, tell), ...await memory(vm, tell)]; return again.length ? again : busy(vm, tell);
