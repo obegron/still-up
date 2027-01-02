@@ -51,7 +51,9 @@ export async function wrong(p) {   // half repairs
   await out(p); await p.expect("some are forgotten", ["check"], 1, /there are \d+ more than before/);
   p.write("site/site.mjs", good("site.mjs")); await out(p); await p.expect("second", ["check"], 0, /4 of 5/);
   p.write("cinema.yaml", good("cinema.yaml").replace(/ {10}lifecycle.*\n/, "")); await out(p); await p.expect("leaves too early", ["check"], 1, /During the release, \d+ of \d+ visitors got/);
-  p.write("cinema.yaml", good("cinema.yaml").replace(/# Move one after[^]*/, "")); await p.sh("kubectl delete pdb redis"); await out(p); await p.expect("release", ["check"], 0, /5 of 5/);
+  p.write("cinema.yaml", good("cinema.yaml").replace(/# Move one after[^]*/, "")); await p.sh("kubectl delete pdb redis"); await out(p);
+  const waits = p.read("release.sh"); p.edit("release.sh", ["kubectl rollout status deployment/site\n", ""]); await p.expect("does not wait", ["check"], 1, /When release.sh had ended, visitors still got another version/);
+  p.write("release.sh", waits); await p.expect("release", ["check"], 0, /5 of 5/);
   p.write("site/site.mjs", good("site.mjs").replace(".catch(error => { console.log(error.message); return null; })", "")); await out(p);
   await p.expect("the numbers more important than the films", ["check"], 1, /While vm\d was taken out, .* got: (an error|turned away)/);
 }

@@ -101,15 +101,24 @@ async function second(vm) {
   }
   return [];
 }
+// The pods of the website that have not been told to go
+const staying = async vm => (await vm.mustExec("kubectl get pods -o custom-columns=P:.metadata.name,D:.metadata.deletionTimestamp --no-headers | awk '/^site-/ && $2 == \"<none>\" { print $1 }' | sort")).trim();
+// Does everybody get version n? A pod that has been told to go still answers while it says goodbye, and then a visitor may get
+// the old version for a moment after a good release. But if more pods went after the end of release.sh, it ended too early
+async function everybody(vm, n) {
+  const then = await staying(vm), end = Date.now() + 120e3; let old;
+  while ((old = (await ask(vm, 8)).some(r => r.body && r.body.version !== String(n))) && Date.now() < end) await sleep(3000);
+  return !old && await staying(vm) === then;
+}
 async function release(vm) {
   const wrong = tell(await open(vm)); if (wrong.length) return wrong;
   return fair(async () => {
     const wrong = [], n = 1 + Math.max(2, await version(vm)), run = await visitors(vm, "knock", async () => {
-      const { code, out, err } = await vm.exec(`timeout 420 sh release.sh ${n} </dev/null`), list = await ask(vm, 8); await settled(vm, 100);
-      return { code, said: (out.trim() || err.trim()).split("\n").at(-1).slice(0, 140), list };
+      const { code, out, err } = await vm.exec(`timeout 420 sh release.sh ${n} </dev/null`), all = code !== 0 || await everybody(vm, n); await settled(vm, 100);
+      return { code, said: (out.trim() || err.trim()).split("\n").at(-1).slice(0, 140), all };
     });
     if (run.code) wrong.push(`We made a release, version ${n}. release.sh ended with the exit code ${run.code}. Its last line was: "${run.said}"`);
-    else if (run.list.some(r => r.body && r.body.version !== String(n))) wrong.push(`We made a release, version ${n}. When release.sh had ended, visitors still got another version.`);
+    else if (!run.all) wrong.push(`We made a release, version ${n}. When release.sh had ended, visitors still got another version.`);
     return { wrong: [...wrong, ...run.unhappy.map(text => `During the release, ${text}`)], lost: run.lost, other: wrong.length };
   });
 }
